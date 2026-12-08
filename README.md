@@ -85,6 +85,18 @@ Le résultat est `build/libs/personal-beacons-1.3.7.jar`. Utiliser `./gradlew bu
 
 Personal Beacons fonctionne avec KubeJS ou seul. Les recettes emploient le namespace `personalbeacons`, par exemple `personalbeacons:controller_1`, `personalbeacons:assembler` et `personalbeacons:modifier_creative_flight`. Utiliser `ServerEvents.recipes` pour les modifier. Conserver l’identifiant d’une recette remplacée pour que le déblocage vanilla continue de la cibler.
 
+Toutes les recettes de Personal Beacons sont personnalisables avec un datapack ou KubeJS. Cet exemple remplace le mica par un éclat d’améthyste dans la recette du contrôleur T1 en conservant son identifiant. Enregistrer le script dans `kubejs/server_scripts/personal_beacons_recipes.js`.
+
+```js
+ServerEvents.recipes(event => {
+  event.replaceInput(
+    { id: 'personalbeacons:controller_1' },
+    'personalbeacons:mica',
+    'minecraft:amethyst_shard'
+  )
+})
+```
+
 Les structures acceptent les blocs déclarés dans `personalbeacons:panels`, `personalbeacons:frames/tier_1` à `tier_6` et `personalbeacons:modifiers/<effet>`. Un bloc ajouté à `personalbeacons:frames/tier_3` convient aux structures T1, T2 et T3. Les effets reprennent les suffixes des blocs `modifier_*`, par exemple `speed`, `null` et `creative_flight`. Un bloc affecté à deux effets est refusé. Utiliser des blocs sans entité de bloc ni fluide. La validation reprend les tags après `/reload`.
 
 ```js
