@@ -7,9 +7,9 @@
     },
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
-      "conditions": {"recipe": "balisesperso:beacon_core"}
+      "conditions": {"recipe": "personalbeacons:beacon_core"}
     }
   },
   "requirements": [["has_the_recipe", "has_ingredient"]],
-  "rewards": {"recipes": ["balisesperso:beacon_core"]}
+  "rewards": {"recipes": ["personalbeacons:beacon_core"]}
 }

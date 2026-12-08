@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "status=incomplete": {
+      "model": "personalbeacons:block/controller_6_incomplete"
+    },
+    "status=inactive": {
+      "model": "personalbeacons:block/controller_6_inactive"
+    },
+    "status=active": {
+      "model": "personalbeacons:block/controller_6_active"
+    }
+  }
+}

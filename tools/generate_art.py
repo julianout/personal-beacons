@@ -1,4 +1,4 @@
-"""Draw the Aura Relay industrial pixel art and NeoForge 1.21.1 models."""
+"""Draw the Personal Beacons industrial pixel art and NeoForge 1.21.1 models."""
 
 import json
 import random
@@ -8,8 +8,8 @@ from PIL import Image, ImageColor, ImageDraw
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "src/main/resources/assets/balisesperso"
-NAMESPACE = "balisesperso"
+ASSETS = ROOT / "src/main/resources/assets/personalbeacons"
+NAMESPACE = "personalbeacons"
 STATES = ("incomplete", "inactive", "active")
 SOOT = "#17191a"
 EDGE = "#252728"
@@ -47,6 +47,12 @@ MODULES = {
     "luck": ("#598b46", (".......", ".x...x.", "..x.x..", "...+...", "..x.x..", ".x...x.", ".......")),
     "creative_flight": ("#acaba4", (".......", "x.....x", "xx...xx", ".x.x.x.", "..xxx..", "...x...", ".......")),
     "flight_speed": ("#b0a7a0", (".......", "x......", "xx....x", ".x.xx..", "..x...x", "...x...", ".......")),
+    "shock_absorber": ("#398556", ("...x...", "..x+x..", ".x...x.", ".......", ".x...x.", "..xxx..", "xxxxxxx")),
+    "filtered_magnet": ("#937fbd", (".xx.xx.", ".xx.xx.", ".x...x.", ".x...x.", ".x...x.", "..xxx..", ".......")),
+    "purge": ("#aa6185", ("...x...", "..x.x..", ".x...x.", ".x.+.x.", ".x+++x.", "..xxx..", ".......")),
+    "elytra_thrust": ("#6e91bf", ("....xx.", "...x+x.", "..x.x..", ".x.x...", ".xx....", "x.x....", "x......")),
+    "adaptive_armor": ("#70a7ac", ("xxxxxxx", "x.....x", "x..+..x", "x.+++x.", ".x.+.x.", "..x.x..", "...x...")),
+    "emergency_recall": ("#bc9657", ("..xxx..", ".x...x.", "x....+x", "x.x+++x", "x....+x", ".x...x.", "..xxx..")),
 }
 
 MINERAL_SHAPES = {
@@ -328,6 +334,18 @@ def component(name):
     return image
 
 
+def terminal():
+    image, draw = blank()
+    draw.rounded_rectangle((3, 3, 12, 14), radius=2, fill="#323737", outline="#17191a")
+    draw.line((5, 3, 5, 1, 7, 1), fill="#666b68")
+    draw.line((4, 12, 4, 5, 5, 4, 10, 4), fill="#616765")
+    draw.rectangle((5, 6, 10, 10), fill="#142420", outline="#242b2a")
+    draw.line((6, 9, 7, 8, 8, 9, 9, 7), fill="#56a980")
+    draw.point((10, 12), fill="#a38653")
+    draw.line((6, 12, 8, 12), fill="#6c7570")
+    return image
+
+
 def element(start, end, texture, *, top=None, bottom=None, skip=(), cull=()):
     return {
         "from": start,
@@ -454,6 +472,7 @@ def draw_assets():
         normal_block(name)
 
     item_model("assembler", assembler(), handheld=True)
+    item_model("terminal", terminal())
     for name in ("beacon_core", "connector", "interconnect", "speed_component", "modifier_component"):
         item_model(name, component(name))
 

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "personalbeacons:ionite_block"
+    }
+  ],
+  "result": {
+    "id": "personalbeacons:ionite_crystal",
+    "count": 9
+  }
+}

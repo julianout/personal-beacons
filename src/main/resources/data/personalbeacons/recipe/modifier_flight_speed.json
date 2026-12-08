@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "STS",
+    "MNM",
+    "OLO"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:ionite_crystal"
+    },
+    "O": {
+      "item": "minecraft:leather"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "L": {
+      "item": "personalbeacons:lonsdaleite_crystal"
+    },
+    "S": {
+      "item": "personalbeacons:speed_component"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_flight_speed",
+    "count": 1
+  }
+}

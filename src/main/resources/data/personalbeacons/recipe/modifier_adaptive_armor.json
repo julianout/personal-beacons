@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "MNM",
+    "OIO"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:ionite_crystal"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "O": {
+      "item": "minecraft:shield"
+    },
+    "I": {
+      "item": "personalbeacons:interconnect"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_adaptive_armor",
+    "count": 1
+  }
+}

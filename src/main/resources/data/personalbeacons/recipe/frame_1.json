@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "TCT",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "personalbeacons:litherite_crystal"
+    },
+    "C": {
+      "item": "personalbeacons:interconnect"
+    },
+    "B": {
+      "item": "minecraft:lapis_lazuli"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:frame_1",
+    "count": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "STS",
+    "MNM",
+    "OLO"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:kyronite_crystal"
+    },
+    "O": {
+      "item": "minecraft:shield"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "L": {
+      "item": "personalbeacons:lonsdaleite_crystal"
+    },
+    "S": {
+      "item": "minecraft:magma_block"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_fire_resistance",
+    "count": 1
+  }
+}

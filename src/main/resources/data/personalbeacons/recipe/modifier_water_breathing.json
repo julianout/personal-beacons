@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OTO",
+    "MNM",
+    "OLO"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:erodium_crystal"
+    },
+    "O": {
+      "item": "minecraft:glass_bottle"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "L": {
+      "item": "personalbeacons:lonsdaleite_crystal"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_water_breathing",
+    "count": 1
+  }
+}

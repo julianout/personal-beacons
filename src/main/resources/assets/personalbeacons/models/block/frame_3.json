@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "personalbeacons:block/frame_3_side",
+    "end": "personalbeacons:block/frame_3_end"
+  }
+}

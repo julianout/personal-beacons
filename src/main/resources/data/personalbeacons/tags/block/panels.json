@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "personalbeacons:panel",
+    "personalbeacons:panel_clear"
+  ]
+}

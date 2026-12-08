@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OTO",
+    "MNM",
+    "OLO"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:ionite_crystal"
+    },
+    "O": {
+      "item": "minecraft:golden_carrot"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "L": {
+      "item": "personalbeacons:lonsdaleite_crystal"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_saturation",
+    "count": 1
+  }
+}

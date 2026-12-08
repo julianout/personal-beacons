@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "personalbeacons:kyronite_block"
+    }
+  ],
+  "result": {
+    "id": "personalbeacons:kyronite_crystal",
+    "count": 9
+  }
+}

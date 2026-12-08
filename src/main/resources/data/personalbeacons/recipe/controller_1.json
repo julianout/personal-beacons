@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TMT",
+    "TCT",
+    "INI"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:litherite_block"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "C": {
+      "item": "personalbeacons:beacon_core"
+    },
+    "I": {
+      "item": "personalbeacons:interconnect"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:controller_1",
+    "count": 1
+  }
+}

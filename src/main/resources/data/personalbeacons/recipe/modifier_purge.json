@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "MNM",
+    "OIO"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:kyronite_crystal"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "O": {
+      "item": "minecraft:honey_bottle"
+    },
+    "I": {
+      "item": "personalbeacons:interconnect"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_purge",
+    "count": 1
+  }
+}

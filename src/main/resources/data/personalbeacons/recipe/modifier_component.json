@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "RIR",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:black_concrete_powder"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_component",
+    "count": 4
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OTO",
+    "MNM",
+    "OLO"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:litherite_crystal"
+    },
+    "O": {
+      "item": "minecraft:glowstone"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "L": {
+      "item": "personalbeacons:lonsdaleite_crystal"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:modifier_glowing",
+    "count": 1
+  }
+}

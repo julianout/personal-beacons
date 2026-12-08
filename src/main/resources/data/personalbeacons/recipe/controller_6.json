@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TMT",
+    "TCT",
+    "MNM"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:aethium_block"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "C": {
+      "item": "personalbeacons:controller_5"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:controller_6",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "personalbeacons:lonsdaleite_crystal"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:lonsdaleite_block",
+    "count": 1
+  }
+}

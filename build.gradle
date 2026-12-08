@@ -3,9 +3,9 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.149'
 }
 
-group = 'fr.modpack.balisesperso'
-version = '1.1.0'
-base.archivesName = 'aura-relay'
+group = 'fr.modpack.personalbeacons'
+version = '1.3.7'
+base.archivesName = 'personal-beacons'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -25,12 +25,12 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('run/gametest')
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'balisesperso'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'personalbeacons'
         }
     }
 
     mods {
-        balisesperso {
+        personalbeacons {
             sourceSet sourceSets.main
         }
     }
@@ -47,6 +47,6 @@ tasks.withType(AbstractArchiveTask).configureEach {
 
 processResources {
     from('donnees-balise-personnelle/structures.json') {
-        into 'assets/balisesperso/blueprints'
+        into 'assets/personalbeacons/blueprints'
     }
 }

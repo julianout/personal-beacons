@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "TCT",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "personalbeacons:aethium_crystal"
+    },
+    "C": {
+      "item": "personalbeacons:frame_5"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:frame_6",
+    "count": 1
+  }
+}

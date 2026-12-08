@@ -1,0 +1,9 @@
+{
+  "parent": "personalbeacons:block/controller_shell",
+  "textures": {
+    "base": "personalbeacons:block/metal_underside",
+    "trim": "personalbeacons:block/controller_3_trim",
+    "top": "personalbeacons:block/controller_3_active_top",
+    "side": "personalbeacons:block/controller_3_active_side"
+  }
+}

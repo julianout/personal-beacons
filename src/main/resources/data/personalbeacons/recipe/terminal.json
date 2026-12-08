@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "RIR",
+    " C "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "I": {
+      "item": "personalbeacons:interconnect"
+    },
+    "C": {
+      "item": "personalbeacons:litherite_crystal"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:terminal",
+    "count": 1
+  }
+}

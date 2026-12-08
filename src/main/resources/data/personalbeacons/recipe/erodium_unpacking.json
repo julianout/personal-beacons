@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "personalbeacons:erodium_block"
+    }
+  ],
+  "result": {
+    "id": "personalbeacons:erodium_crystal",
+    "count": 9
+  }
+}

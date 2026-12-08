@@ -1,9 +1,0 @@
-{
-  "parent": "balisesperso:block/controller_shell",
-  "textures": {
-    "base": "balisesperso:block/metal_underside",
-    "trim": "balisesperso:block/controller_1_trim",
-    "top": "balisesperso:block/controller_1_incomplete_top",
-    "side": "balisesperso:block/controller_1_incomplete_side"
-  }
-}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "TCT",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "personalbeacons:ionite_crystal"
+    },
+    "C": {
+      "item": "personalbeacons:frame_4"
+    },
+    "B": {
+      "item": "minecraft:prismarine_shard"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:frame_5",
+    "count": 1
+  }
+}

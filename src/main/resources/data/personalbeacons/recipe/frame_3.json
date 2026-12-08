@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "TCT",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:diamond"
+    },
+    "T": {
+      "item": "personalbeacons:kyronite_crystal"
+    },
+    "C": {
+      "item": "personalbeacons:frame_2"
+    },
+    "B": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:frame_3",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TMT",
+    "TCT",
+    "MNM"
+  ],
+  "key": {
+    "T": {
+      "item": "personalbeacons:erodium_block"
+    },
+    "M": {
+      "item": "personalbeacons:mica"
+    },
+    "N": {
+      "item": "personalbeacons:modifier_null"
+    },
+    "C": {
+      "item": "personalbeacons:controller_1"
+    }
+  },
+  "result": {
+    "id": "personalbeacons:controller_2",
+    "count": 1
+  }
+}

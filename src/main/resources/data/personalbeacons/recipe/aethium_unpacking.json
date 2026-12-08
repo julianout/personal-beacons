@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "personalbeacons:aethium_block"
+    }
+  ],
+  "result": {
+    "id": "personalbeacons:aethium_crystal",
+    "count": 9
+  }
+}

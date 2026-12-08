@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "personalbeacons:lonsdaleite_block"
+    }
+  ],
+  "result": {
+    "id": "personalbeacons:lonsdaleite_crystal",
+    "count": 9
+  }
+}
