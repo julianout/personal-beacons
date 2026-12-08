@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  L",
+    " O ",
+    "O  "
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "L": {
+      "item": "balisesperso:litherite_crystal"
+    }
+  },
+  "result": {
+    "id": "balisesperso:assembler",
+    "count": 1
+  }
+}

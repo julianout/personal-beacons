@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TMT",
+    "TCT",
+    "MNM"
+  ],
+  "key": {
+    "T": {
+      "item": "balisesperso:erodium_block"
+    },
+    "M": {
+      "item": "balisesperso:mica"
+    },
+    "N": {
+      "item": "balisesperso:modifier_null"
+    },
+    "C": {
+      "item": "balisesperso:controller_1"
+    }
+  },
+  "result": {
+    "id": "balisesperso:controller_2",
+    "count": 1
+  }
+}

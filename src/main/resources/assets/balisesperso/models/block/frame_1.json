@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "balisesperso:block/frame_1_side",
+    "end": "balisesperso:block/frame_1_end"
+  }
+}

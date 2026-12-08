@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "balisesperso:ionite_block"
+    }
+  ],
+  "result": {
+    "id": "balisesperso:ionite_crystal",
+    "count": 9
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TMT",
+    "TCT",
+    "MNM"
+  ],
+  "key": {
+    "T": {
+      "item": "balisesperso:pladium_block"
+    },
+    "M": {
+      "item": "balisesperso:mica"
+    },
+    "N": {
+      "item": "balisesperso:modifier_null"
+    },
+    "C": {
+      "item": "balisesperso:controller_3"
+    }
+  },
+  "result": {
+    "id": "balisesperso:controller_4",
+    "count": 1
+  }
+}

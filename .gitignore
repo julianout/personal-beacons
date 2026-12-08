@@ -1,0 +1,36 @@
+/.gradle/
+/build/
+/run/
+/logs/
+/crash-reports/
+/saves/
+/mods/
+/config/
+/defaultconfigs/
+/local.properties
+/options.txt
+/servers.dat*
+*.log
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+/environmentaltech-1.12.2-2.1.0.0-decompile.zip
+/Cahier-des-charges-balise-personnelle.md
+
+# Local credentials and signing files
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# Editors and Python
+/.idea/
+/.vscode/
+/.classpath
+/.project
+/.settings/
+/*.iml
+__pycache__/

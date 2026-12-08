@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OTO",
+    "MNM",
+    "OLO"
+  ],
+  "key": {
+    "T": {
+      "item": "balisesperso:litherite_crystal"
+    },
+    "O": {
+      "item": "minecraft:diamond_boots"
+    },
+    "M": {
+      "item": "balisesperso:mica"
+    },
+    "N": {
+      "item": "balisesperso:modifier_null"
+    },
+    "L": {
+      "item": "balisesperso:lonsdaleite_crystal"
+    }
+  },
+  "result": {
+    "id": "balisesperso:modifier_jump_boost",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "status=incomplete": {
+      "model": "balisesperso:block/controller_3_incomplete"
+    },
+    "status=inactive": {
+      "model": "balisesperso:block/controller_3_inactive"
+    },
+    "status=active": {
+      "model": "balisesperso:block/controller_3_active"
+    }
+  }
+}

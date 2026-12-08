@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "TCT",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "balisesperso:ionite_crystal"
+    },
+    "C": {
+      "item": "balisesperso:frame_4"
+    },
+    "B": {
+      "item": "minecraft:prismarine_shard"
+    }
+  },
+  "result": {
+    "id": "balisesperso:frame_5",
+    "count": 1
+  }
+}

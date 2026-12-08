@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "balisesperso:litherite_block"
+    }
+  ],
+  "result": {
+    "id": "balisesperso:litherite_crystal",
+    "count": 9
+  }
+}

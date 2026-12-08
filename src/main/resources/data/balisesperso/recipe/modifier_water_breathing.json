@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OTO",
+    "MNM",
+    "OLO"
+  ],
+  "key": {
+    "T": {
+      "item": "balisesperso:erodium_crystal"
+    },
+    "O": {
+      "item": "minecraft:glass_bottle"
+    },
+    "M": {
+      "item": "balisesperso:mica"
+    },
+    "N": {
+      "item": "balisesperso:modifier_null"
+    },
+    "L": {
+      "item": "balisesperso:lonsdaleite_crystal"
+    }
+  },
+  "result": {
+    "id": "balisesperso:modifier_water_breathing",
+    "count": 1
+  }
+}

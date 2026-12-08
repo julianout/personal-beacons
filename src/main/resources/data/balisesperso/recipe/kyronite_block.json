@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "balisesperso:kyronite_crystal"
+    }
+  },
+  "result": {
+    "id": "balisesperso:kyronite_block",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "balisesperso:kyronite_block"
+    }
+  ],
+  "result": {
+    "id": "balisesperso:kyronite_crystal",
+    "count": 9
+  }
+}
