@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:kyronite_crystal"
+      "tag": "c:gems/kyronite"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -17,7 +17,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "O": {
-      "item": "minecraft:honey_bottle"
+      "tag": "c:drinks/honey"
     },
     "I": {
       "item": "personalbeacons:interconnect"

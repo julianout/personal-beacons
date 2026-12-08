@@ -2,6 +2,7 @@ package fr.modpack.personalbeacons;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -20,6 +21,8 @@ import org.jetbrains.annotations.Nullable;
 
 final class BeaconMenu extends AbstractContainerMenu {
     static final int INSERT_SLOT = 0;
+    static final int POWER_OFF = 0;
+    static final int POWER_ON = 1;
     private final Inventory inventory;
     @Nullable private final BeaconTile beacon;
     final StructurePlans.Plan plan;
@@ -32,7 +35,7 @@ final class BeaconMenu extends AbstractContainerMenu {
     private ModuleExchange.Result feedback = ModuleExchange.Result.of(ModuleExchange.Code.NONE);
 
     BeaconMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(id, inventory, null, Math.clamp(buf.readVarInt(), 1, 6));
+        this(id, inventory, null, buf.readVarInt());
     }
 
     BeaconMenu(int id, Inventory inventory, BeaconTile beacon) {
@@ -94,6 +97,18 @@ final class BeaconMenu extends AbstractContainerMenu {
         BlockPos pos = beacon.getBlockPos();
         return player.level() == beacon.getLevel() && player.canInteractWithBlock(pos, 0)
             && player.level().hasChunkAt(pos) && player.level().getBlockEntity(pos) == beacon;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        if ((button != POWER_OFF && button != POWER_ON) || !(player instanceof ServerPlayer serverPlayer)
+            || beacon == null || !(beacon.getLevel() instanceof ServerLevel level) || !stillValid(player)
+            || serverPlayer.isSpectator() || !beacon.isOwner(serverPlayer)) {
+            return false;
+        }
+        beacon.setEnabled(level, button == POWER_ON);
+        refresh(serverPlayer);
+        return true;
     }
 
     @Override
@@ -162,11 +177,12 @@ final class BeaconMenu extends AbstractContainerMenu {
                 continue;
             }
             var state = level.getBlockState(pos);
-            Modifier modifier = cell.role == StructurePlans.Role.MODIFIER ? BeaconComponents.modifier(state) : null;
-            var item = new BeaconMenuPackets.CellView(Block.getId(state), modifier == null ? -1 : modifier.ordinal(),
+            BeaconModule modifier = cell.role == StructurePlans.Role.MODIFIER ? BeaconComponents.modifier(state) : null;
+            boolean sharing = cell.role == StructurePlans.Role.MODIFIER && BeaconComponents.isSharingBlock(state);
+            boolean enabled = sharing ? BeaconConfig.SHARING_ENABLED.get() : modifier != null && BeaconConfig.isModifierEnabled(modifier);
+            var item = new BeaconMenuPackets.CellView(Block.getId(state),
                 modifier == null ? 0 : BeaconConfig.minimumTier(modifier),
-                modifier != null && cell.role == StructurePlans.Role.MODIFIER
-                    && beacon.reservedNeutral(cell.offset) != null);
+                enabled, (modifier != null || sharing) && beacon.reservedNeutral(cell.offset) != null);
             if (view != null && view.cells().get(i).stateId() != item.stateId()) {
                 changed = i;
             }
@@ -178,9 +194,11 @@ final class BeaconMenu extends AbstractContainerMenu {
             gapIndex = -1;
         }
         var energy = beacon.energy();
+        boolean editable = ModuleExchange.canEdit(player, beacon, level);
+        Set<Integer> installableItems = editable ? ModuleExchange.installableItems(player, beacon, level) : Set.of();
         var next = new BeaconMenuPackets.View(containerId, revision, highlighted, Block.getId(beacon.getBlockState()), cells,
-            energy.getEnergyStored(), energy.getMaxEnergyStored(), beacon.currentEnergyCost(), beacon.problem(),
-            ModuleExchange.canEdit(player, beacon, level), beacon.options.zone, feedbackIndex, feedback);
+            energy.getEnergyStored(), energy.getMaxEnergyStored(), beacon.options.enabled, beacon.isOwner(player),
+            editable, beacon.zoneMode(), feedbackIndex, feedback, installableItems);
         if (!next.equals(view)) {
             view = next;
             PacketDistributor.sendToPlayer(player, next);

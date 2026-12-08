@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:litherite_crystal"
+      "tag": "c:gems/litherite"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -17,7 +17,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "O": {
-      "item": "minecraft:hay_block"
+      "tag": "personalbeacons:recipe_ingredients/hay_block"
     },
     "I": {
       "item": "personalbeacons:interconnect"

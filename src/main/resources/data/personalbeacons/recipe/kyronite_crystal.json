@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:erodium_crystal"
+      "tag": "c:gems/erodium"
     },
     {
-      "item": "minecraft:diamond"
+      "tag": "c:gems/diamond"
     },
     {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     }
   ],
   "result": {

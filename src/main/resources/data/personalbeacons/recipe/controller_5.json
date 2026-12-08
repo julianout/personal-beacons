@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:ionite_block"
+      "tag": "c:storage_blocks/ionite"
     },
     "M": {
       "item": "personalbeacons:mica"

@@ -8,16 +8,16 @@
   ],
   "key": {
     "A": {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:ingots/gold"
     },
     "T": {
-      "item": "personalbeacons:erodium_crystal"
+      "tag": "c:gems/erodium"
     },
     "C": {
       "item": "personalbeacons:frame_1"
     },
     "B": {
-      "item": "minecraft:lapis_lazuli"
+      "tag": "c:gems/lapis"
     }
   },
   "result": {

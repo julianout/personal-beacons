@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.4.0
+
+- Ajoute une couleur et une description française et anglaise aux modificateurs.
+- Ajoute une API NeoForge pour enregistrer des modificateurs et des paliers depuis un addon.
+- Conserve les structures, blocs et données des balises Personal Beacons T1 à T6.
+
 ## 1.3.7
 
 - Renomme le mod Personal Beacons et utilise l’identifiant `personalbeacons` pour les blocs, les objets, les commandes, les recettes et les intégrations KubeJS.

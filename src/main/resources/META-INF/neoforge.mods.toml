@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "personalbeacons"
-version = "1.3.7"
+version = "${modVersion}"
 displayName = "Personal Beacons"
 description = '''
 Assemblez une balise multibloc alimentée en énergie et configurez les effets réservés à son propriétaire.
@@ -22,4 +22,32 @@ modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1]"
 ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.personalbeacons]]
+modId = "emi"
+type = "optional"
+versionRange = "[1.1,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.personalbeacons]]
+modId = "jei"
+type = "optional"
+versionRange = "[19.19.3,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.personalbeacons]]
+modId = "jade"
+type = "optional"
+versionRange = "[15.7.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.personalbeacons]]
+modId = "ftbteams"
+type = "optional"
+versionRange = "[2101.1.0,)"
+ordering = "AFTER"
 side = "BOTH"

@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:ionite_block"
+      "tag": "c:storage_blocks/ionite"
     }
   ],
   "result": {

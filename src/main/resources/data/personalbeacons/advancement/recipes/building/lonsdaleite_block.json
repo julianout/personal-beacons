@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:lonsdaleite_crystal"
+            "items": "#c:gems/lonsdaleite"
           }
         ]
       }

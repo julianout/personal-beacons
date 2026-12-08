@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:erodium_block"
+      "tag": "c:storage_blocks/erodium"
     }
   ],
   "result": {

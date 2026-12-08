@@ -8,10 +8,10 @@
   ],
   "key": {
     "O": {
-      "item": "minecraft:obsidian"
+      "tag": "c:obsidians/normal"
     },
     "L": {
-      "item": "personalbeacons:litherite_crystal"
+      "tag": "c:gems/litherite"
     }
   },
   "result": {

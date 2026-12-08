@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:erodium_block"
+            "items": "#c:storage_blocks/erodium"
           }
         ]
       }

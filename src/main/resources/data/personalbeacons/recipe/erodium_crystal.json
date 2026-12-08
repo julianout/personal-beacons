@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:litherite_crystal"
+      "tag": "c:gems/litherite"
     },
     {
-      "item": "minecraft:redstone_block"
+      "tag": "c:storage_blocks/redstone"
     },
     {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:ingots/gold"
     }
   ],
   "result": {

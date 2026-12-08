@@ -2,10 +2,13 @@ package fr.modpack.personalbeacons;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,8 +38,8 @@ final class ModuleExchange {
     }
 
     @Nullable
-    private static BlockState asState(ItemStack stack) {
-        if (stack.getItem() instanceof BlockItem item) {
+    static BlockState asState(ItemStack stack) {
+        if (!stack.isEmpty() && stack.getItem() instanceof BlockItem item) {
             BlockState state = item.getBlock().defaultBlockState();
             if (ItemStack.isSameItemSameComponents(asItem(state), stack)) {
                 return state;
@@ -51,15 +54,55 @@ final class ModuleExchange {
             return Result.of(Code.PROTECTED);
         }
         BlockState installed = asState(stack);
-        Modifier modifier = installed == null ? null : BeaconComponents.modifier(installed);
-        if (modifier == null || !modifier.isActive() || !stack.getItem().isEnabled(level.enabledFeatures())) {
+        if (installed == null) {
             return Result.of(Code.INVALID);
         }
-        int tier = BeaconConfig.minimumTier(modifier);
-        if (tier > beacon.tier()) {
-            return new Result(Code.TIER, tier);
+        Result rejection = installRejection(beacon, level, stack, installed);
+        if (rejection != null) {
+            return rejection;
         }
+        Candidate candidate = findInstallSlot(player, beacon, level, stack, installed);
+        return candidate == null ? Result.of(Code.NO_SLOT)
+            : installAt(player, beacon, level, candidate, installed, validInput, consume);
+    }
 
+    static Set<Integer> installableItems(ServerPlayer player, BeaconTile beacon, ServerLevel level) {
+        Set<BlockState> checked = new HashSet<>();
+        Set<Integer> installable = new HashSet<>();
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+            ItemStack stack = inventory.getItem(i);
+            BlockState state = asState(stack);
+            if (state != null && checked.add(state) && installRejection(beacon, level, stack, state) == null
+                && findInstallSlot(player, beacon, level, stack, state) != null) {
+                installable.add(BuiltInRegistries.ITEM.getId(stack.getItem()));
+            }
+        }
+        return Set.copyOf(installable);
+    }
+
+    @Nullable
+    private static Result installRejection(BeaconTile beacon, ServerLevel level, ItemStack stack, BlockState installed) {
+        BeaconModule modifier = BeaconComponents.modifier(installed);
+        boolean sharing = BeaconComponents.isSharingBlock(installed);
+        if ((!sharing && (modifier == null || !modifier.isActive())) || !stack.getItem().isEnabled(level.enabledFeatures())) {
+            return Result.of(Code.INVALID);
+        }
+        if (modifier != null) {
+            if (!BeaconConfig.isModifierEnabled(modifier)) {
+                return Result.of(Code.DISABLED);
+            }
+            int tier = BeaconConfig.minimumTier(modifier);
+            if (tier > beacon.tier()) {
+                return new Result(Code.TIER, tier);
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static Candidate findInstallSlot(ServerPlayer player, BeaconTile beacon, ServerLevel level, ItemStack stack,
+                                             BlockState installed) {
         List<StructurePlans.Cell> modules = beacon.plan().cells.stream()
             .filter(cell -> cell.role == StructurePlans.Role.MODIFIER).sorted(MODULE_ORDER).toList();
         Candidate neutral = null;
@@ -70,15 +113,14 @@ final class ModuleExchange {
             }
             BlockState current = level.getBlockState(pos);
             if (current.isAir()) {
-                return installAt(player, beacon, level, new Candidate(cell.offset, pos, current), installed, validInput, consume);
+                return new Candidate(cell.offset, pos, current);
             }
             if (neutral == null && BeaconComponents.modifier(current) == Modifier.NEUTRAL
                 && !asItem(current).isEmpty() && beacon.reservedNeutral(cell.offset) == null) {
                 neutral = new Candidate(cell.offset, pos, current);
             }
         }
-        return neutral == null ? Result.of(Code.NO_SLOT)
-            : installAt(player, beacon, level, neutral, installed, validInput, consume);
+        return neutral;
     }
 
     private static Result installAt(ServerPlayer player, BeaconTile beacon, ServerLevel level, Candidate candidate,
@@ -102,8 +144,8 @@ final class ModuleExchange {
             return Result.of(Code.CHANGED);
         }
         ItemStack output = asItem(expected);
-        Modifier current = BeaconComponents.modifier(expected);
-        if (output.isEmpty() || current == null || !current.isActive()) {
+        BeaconModule current = BeaconComponents.modifier(expected);
+        if (output.isEmpty() || (!BeaconComponents.isSharingBlock(expected) && (current == null || !current.isActive()))) {
             return Result.of(Code.INVALID);
         }
 
@@ -234,7 +276,10 @@ final class ModuleExchange {
             && level.isUnobstructed(state, pos, CollisionContext.of(player));
     }
 
-    enum Code { NONE, INSTALLED, REMOVED, REMOVED_GAP, PREVIEW_GAP, INVALID, TIER, NO_SLOT, PROTECTED, CHANGED, BLOCKED, INVENTORY_FULL }
+    enum Code {
+        NONE, INSTALLED, REMOVED, REMOVED_GAP, PREVIEW_GAP, INVALID, TIER, NO_SLOT, PROTECTED, CHANGED, BLOCKED,
+        INVENTORY_FULL, DISABLED
+    }
 
     record Result(Code code, int tier) {
         static Result of(Code code) {

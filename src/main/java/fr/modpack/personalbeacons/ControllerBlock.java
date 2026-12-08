@@ -30,7 +30,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-final class ControllerBlock extends BaseEntityBlock {
+public class ControllerBlock extends BaseEntityBlock {
     private static final MapCodec<ControllerBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.intRange(1, 6).fieldOf("tier").forGetter(block -> block.tier),
         propertiesCodec()
@@ -43,10 +43,14 @@ final class ControllerBlock extends BaseEntityBlock {
             .sound(SoundType.METAL).lightLevel(state -> state.getValue(STATUS) == Status.ACTIVE ? 4 : 0));
     }
 
-    private ControllerBlock(int tier, Properties properties) {
+    public ControllerBlock(int tier, Properties properties) {
         super(properties);
         this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(STATUS, Status.INCOMPLETE));
+    }
+
+    public final int tier() {
+        return tier;
     }
 
     @Override

@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:lonsdaleite_block"
+      "tag": "c:storage_blocks/lonsdaleite"
     }
   ],
   "result": {

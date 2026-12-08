@@ -8,10 +8,10 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:kyronite_crystal"
+      "tag": "c:gems/kyronite"
     },
     "O": {
-      "item": "minecraft:gold_block"
+      "tag": "c:storage_blocks/gold"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -20,7 +20,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "L": {
-      "item": "personalbeacons:lonsdaleite_crystal"
+      "tag": "c:gems/lonsdaleite"
     }
   },
   "result": {

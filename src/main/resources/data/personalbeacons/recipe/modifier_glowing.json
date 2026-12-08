@@ -8,10 +8,10 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:litherite_crystal"
+      "tag": "c:gems/litherite"
     },
     "O": {
-      "item": "minecraft:glowstone"
+      "tag": "personalbeacons:recipe_ingredients/glowstone"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -20,7 +20,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "L": {
-      "item": "personalbeacons:lonsdaleite_crystal"
+      "tag": "c:gems/lonsdaleite"
     }
   },
   "result": {

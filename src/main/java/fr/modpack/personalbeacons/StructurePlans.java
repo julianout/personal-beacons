@@ -6,19 +6,25 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 final class StructurePlans {
     private static final String RESOURCE = "/assets/personalbeacons/blueprints/structures.json";
-    private static final Plan[] PLANS = new Plan[6];
+    private static final Plan[] PLANS = new Plan[BeaconApi.BUILTIN_TIERS];
+    private static Map<Integer, Plan> addonPlans = Map.of();
 
     private StructurePlans() {}
 
@@ -46,7 +52,23 @@ final class StructurePlans {
     }
 
     static Plan get(int tier) {
-        return PLANS[tier - 1];
+        Plan plan = find(tier);
+        if (plan == null) {
+            throw new IllegalArgumentException("Unknown beacon tier T" + tier);
+        }
+        return plan;
+    }
+
+    static Plan find(int tier) {
+        return tier > 0 && tier <= PLANS.length ? PLANS[tier - 1] : addonPlans.get(tier);
+    }
+
+    static List<Plan> all() {
+        return Stream.concat(Arrays.stream(PLANS), BeaconApi.tiers().stream().map(tier -> get(tier.tier()))).toList();
+    }
+
+    static void loadAddons(List<BeaconApi.TierDefinition> tiers) {
+        addonPlans = tiers.stream().map(Plan::new).collect(Collectors.toUnmodifiableMap(plan -> plan.tier, Function.identity()));
     }
 
     private static BlockPos position(int[] offset) {
@@ -82,7 +104,7 @@ final class StructurePlans {
             return switch (this) {
                 case FRAME -> BeaconComponents.isFrame(state, tier);
                 case PANEL -> BeaconComponents.isPanel(state);
-                case MODIFIER -> BeaconComponents.modifier(state) != null;
+                case MODIFIER -> BeaconComponents.isSharingBlock(state) || BeaconComponents.modifier(state) != null;
             };
         }
     }
@@ -101,11 +123,13 @@ final class StructurePlans {
         final int tier;
         final List<Cell> cells;
         final Map<Role, Integer> counts;
+        final BeaconApi.TierDefinition addon;
         private final BlockPos min;
         private final BlockPos max;
 
         Plan(SourceTier raw) {
             tier = raw.tier;
+            addon = null;
             if (raw.bounds == null || raw.blocks == null || raw.counts == null) {
                 throw new IllegalArgumentException("Incomplete blueprint " + tier);
             }
@@ -134,6 +158,46 @@ final class StructurePlans {
             }
             cells = Collections.unmodifiableList(required);
             counts = Collections.unmodifiableMap(actualCounts);
+        }
+
+        Plan(BeaconApi.TierDefinition addon) {
+            this.tier = addon.tier();
+            this.addon = addon;
+            cells = addon.cells().stream().map(cell -> new Cell(cell.offset(), Role.valueOf(cell.role().name()))).toList();
+            var actualCounts = new EnumMap<Role, Integer>(Role.class);
+            int minX = 0, minY = 0, minZ = 0;
+            int maxX = 0, maxY = 0, maxZ = 0;
+            for (Cell cell : cells) {
+                BlockPos pos = cell.offset;
+                actualCounts.merge(cell.role, 1, Integer::sum);
+                minX = Math.min(minX, pos.getX());
+                minY = Math.min(minY, pos.getY());
+                minZ = Math.min(minZ, pos.getZ());
+                maxX = Math.max(maxX, pos.getX());
+                maxY = Math.max(maxY, pos.getY());
+                maxZ = Math.max(maxZ, pos.getZ());
+            }
+            min = new BlockPos(minX, minY, minZ);
+            max = new BlockPos(maxX, maxY, maxZ);
+            counts = Collections.unmodifiableMap(actualCounts);
+        }
+
+        Block controller() {
+            return addon == null ? ModContent.CONTROLLERS.get(tier - 1).get() : addon.controller().get();
+        }
+
+        Block defaultBlock(Role role) {
+            if (addon == null || role == Role.MODIFIER) {
+                return role.defaultBlock(tier);
+            }
+            return role == Role.FRAME ? addon.frame().get() : addon.panel().get();
+        }
+
+        boolean accepts(Role role, BlockState state) {
+            if (addon == null || role == Role.MODIFIER) {
+                return role.accepts(state, tier);
+            }
+            return BeaconComponents.usable(state) && state.is(defaultBlock(role));
         }
 
         boolean isWithinBuildHeight(ServerLevel level, BlockPos controller) {

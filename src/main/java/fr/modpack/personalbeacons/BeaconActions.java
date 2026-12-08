@@ -104,10 +104,7 @@ final class BeaconActions {
         if (remaining > 0) {
             return fail(player, report, "cooldown", (remaining + 19) / 20);
         }
-        if (!beacon.canSpend(cost)) {
-            return fail(player, report, "energy");
-        }
-        if (!effect.getAsBoolean()) {
+        if (!beacon.canSpend(cost) || !effect.getAsBoolean()) {
             return false;
         }
         beacon.spend(cost);

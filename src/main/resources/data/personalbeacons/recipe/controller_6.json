@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:aethium_block"
+      "tag": "c:storage_blocks/aethium"
     },
     "M": {
       "item": "personalbeacons:mica"

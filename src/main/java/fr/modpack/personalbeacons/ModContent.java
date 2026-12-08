@@ -35,19 +35,21 @@ final class ModContent {
     static final List<DeferredBlock<PartBlock>> FRAMES = new ArrayList<>(6);
     static final Map<Modifier, DeferredBlock<PartBlock>> MODIFIERS = new EnumMap<>(Modifier.class);
     static final DeferredBlock<PartBlock> PANEL;
+    static final DeferredBlock<PartBlock> SHARING_BLOCK;
     static final Supplier<AssemblerItem> ASSEMBLER;
     static final Supplier<TerminalItem> TERMINAL;
     static final Supplier<MenuType<BeaconMenu>> BEACON_MENU = MENUS.register("beacon",
         () -> IMenuTypeExtension.create(BeaconMenu::new));
 
     static {
-        for (int tier = 1; tier <= 6; tier++) {
+        for (int tier = 1; tier <= BeaconApi.BUILTIN_TIERS; tier++) {
             int rank = tier;
             CONTROLLERS.add(block("controller_" + rank, () -> new ControllerBlock(rank)));
             FRAMES.add(block("frame_" + rank, () -> new PartBlock(false)));
         }
         PANEL = block("panel", () -> new PartBlock(false));
         block("panel_clear", () -> new PartBlock(true));
+        SHARING_BLOCK = block("sharing_block", () -> new PartBlock(false));
         for (Modifier modifier : Modifier.values()) {
             MODIFIERS.put(modifier, block(modifier.blockId(), () -> new PartBlock(false)));
         }
@@ -64,8 +66,7 @@ final class ModContent {
     }
 
     static final Supplier<BlockEntityType<BeaconTile>> CONTROLLER_ENTITY = ENTITIES.register("controller",
-        () -> BlockEntityType.Builder.of(BeaconTile::new, CONTROLLERS.stream().map(DeferredBlock::get)
-            .toArray(Block[]::new)).build(null));
+        () -> BlockEntityType.Builder.of(BeaconTile::new, BeaconApi.controllerBlocks()).build(null));
 
     static {
         TABS.register("personalbeacons", () -> CreativeModeTab.builder()

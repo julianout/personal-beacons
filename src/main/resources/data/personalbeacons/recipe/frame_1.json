@@ -8,16 +8,16 @@
   ],
   "key": {
     "A": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "T": {
-      "item": "personalbeacons:litherite_crystal"
+      "tag": "c:gems/litherite"
     },
     "C": {
       "item": "personalbeacons:interconnect"
     },
     "B": {
-      "item": "minecraft:lapis_lazuli"
+      "tag": "c:gems/lapis"
     }
   },
   "result": {

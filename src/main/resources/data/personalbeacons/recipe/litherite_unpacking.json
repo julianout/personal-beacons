@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:litherite_block"
+      "tag": "c:storage_blocks/litherite"
     }
   ],
   "result": {

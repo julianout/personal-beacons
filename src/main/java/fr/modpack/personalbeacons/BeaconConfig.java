@@ -3,12 +3,17 @@ package fr.modpack.personalbeacons;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-final class BeaconConfig {
+public final class BeaconConfig {
     private static final Map<Modifier, ModConfigSpec.IntValue> COSTS = new EnumMap<>(Modifier.class);
     private static final Map<Modifier, ActionConfig> ACTIONS = new EnumMap<>(Modifier.class);
+    private static final Map<Modifier, ModConfigSpec.BooleanValue> ENABLED = new EnumMap<>(Modifier.class);
+    private static final Map<Modifier, ModConfigSpec.IntValue> MINIMUM_TIERS = new EnumMap<>(Modifier.class);
+    private static final AtomicLong RELOAD_REVISION = new AtomicLong();
     static final ModConfigSpec SPEC;
     static final ModConfigSpec.IntValue CAPACITY;
     static final ModConfigSpec.IntValue BASE_COST;
@@ -16,6 +21,9 @@ final class BeaconConfig {
     static final ModConfigSpec.DoubleValue ARMOR_THRESHOLD;
     static final ModConfigSpec.IntValue MAGNET_RADIUS;
     static final ModConfigSpec.IntValue ZONE_RADIUS_PER_TIER;
+    static final ModConfigSpec.BooleanValue SHARING_ENABLED;
+    static final ModConfigSpec.IntValue SHARING_PLAYERS_PER_BLOCK;
+    static final ModConfigSpec.IntValue SHARING_ENERGY_PER_PLAYER;
     static final ModConfigSpec.BooleanValue RECALL_CROSS_DIMENSION;
     static final ModConfigSpec.ConfigValue<List<? extends String>> RECALL_DIMENSIONS;
     static final ModConfigSpec.ConfigValue<List<? extends String>> PURGE_EFFECTS;
@@ -39,12 +47,26 @@ final class BeaconConfig {
             }
         }
         builder.pop();
+        builder.comment("Disabled modules still fill their slot, but provide no effects or energy cost.")
+            .push("modifierAvailability");
+        for (Modifier modifier : Modifier.values()) {
+            if (!modifier.isActive()) {
+                continue;
+            }
+            builder.push(modifier.suffix);
+            ENABLED.put(modifier, builder.define("enabled", true));
+            if (!modifier.isAction()) {
+                MINIMUM_TIERS.put(modifier, builder.defineInRange("minimumTier", modifier.minimumTier, 1, 6));
+            }
+            builder.pop();
+        }
+        builder.pop();
         builder.push("actions");
         for (Modifier modifier : Modifier.values()) {
             if (modifier.isAction()) {
                 builder.push(modifier.suffix);
+                MINIMUM_TIERS.put(modifier, builder.defineInRange("minimumTier", modifier.minimumTier, 1, 6));
                 ACTIONS.put(modifier, new ActionConfig(
-                    builder.defineInRange("minimumTier", modifier.minimumTier, 1, 6),
                     builder.defineInRange("activationFE", modifier.activationCost, 0, Integer.MAX_VALUE),
                     builder.defineInRange("cooldownTicks", modifier.cooldown, 0, 72000)
                 ));
@@ -64,17 +86,51 @@ final class BeaconConfig {
         builder.push("zone");
         ZONE_RADIUS_PER_TIER = builder.defineInRange("radiusPerTier", 8, 1, 24);
         builder.pop();
+        builder.push("sharing");
+        SHARING_ENABLED = builder.comment("Allow zone sharing when a sharing block occupies a modifier slot.")
+            .define("enabled", true);
+        SHARING_PLAYERS_PER_BLOCK = builder.comment("Additional players per installed sharing block. 0 gives unlimited slots with at least one block.")
+            .defineInRange("playersPerBlock", 1, 0, Integer.MAX_VALUE);
+        SHARING_ENERGY_PER_PLAYER = builder.comment("Extra FE per guest who receives the shared potions each second. The owner is free.")
+            .defineInRange("energyPerPlayer", 10_240, 0, Integer.MAX_VALUE);
+        builder.pop();
         SPEC = builder.build();
     }
 
     private BeaconConfig() {}
 
-    static int modifierCost(Modifier modifier) {
-        return COSTS.get(modifier).get();
+    static int modifierCost(BeaconModule modifier) {
+        return modifier instanceof BeaconApi.ModifierDefinition addon ? addon.energyCost() : COSTS.get(modifier).get();
     }
 
-    static int minimumTier(Modifier modifier) {
-        return modifier.isAction() ? ACTIONS.get(modifier).minimumTier().get() : 1;
+    public static boolean isModifierEnabled(Modifier modifier) {
+        return modifier.isActive() && (!SPEC.isLoaded() || ENABLED.get(modifier).get());
+    }
+
+    public static int minimumTier(Modifier modifier) {
+        return modifier.isActive() && SPEC.isLoaded() ? MINIMUM_TIERS.get(modifier).get() : modifier.minimumTier;
+    }
+
+    static boolean isModifierEnabled(BeaconModule modifier) {
+        return !(modifier instanceof Modifier builtin) || isModifierEnabled(builtin);
+    }
+
+    static int minimumTier(BeaconModule modifier) {
+        return modifier instanceof Modifier builtin ? minimumTier(builtin) : ((BeaconApi.ModifierDefinition) modifier).minimumTier();
+    }
+
+    static boolean allows(BeaconModule modifier, int tier) {
+        return isModifierEnabled(modifier) && tier >= minimumTier(modifier);
+    }
+
+    static long reloadRevision() {
+        return RELOAD_REVISION.get();
+    }
+
+    static void onReload(ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == SPEC) {
+            RELOAD_REVISION.incrementAndGet();
+        }
     }
 
     static int activationCost(Modifier modifier) {
@@ -89,6 +145,5 @@ final class BeaconConfig {
         return value instanceof String name && ResourceLocation.tryParse(name) != null;
     }
 
-    private record ActionConfig(ModConfigSpec.IntValue minimumTier, ModConfigSpec.IntValue cost,
-                                ModConfigSpec.IntValue cooldown) {}
+    private record ActionConfig(ModConfigSpec.IntValue cost, ModConfigSpec.IntValue cooldown) {}
 }

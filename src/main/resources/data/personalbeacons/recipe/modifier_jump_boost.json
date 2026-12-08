@@ -8,10 +8,10 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:litherite_crystal"
+      "tag": "c:gems/litherite"
     },
     "O": {
-      "item": "minecraft:diamond_boots"
+      "tag": "personalbeacons:recipe_ingredients/diamond_boots"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -20,7 +20,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "L": {
-      "item": "personalbeacons:lonsdaleite_crystal"
+      "tag": "c:gems/lonsdaleite"
     }
   },
   "result": {

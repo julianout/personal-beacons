@@ -8,10 +8,10 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:pladium_crystal"
+      "tag": "c:gems/pladium"
     },
     "O": {
-      "item": "minecraft:golden_apple"
+      "tag": "personalbeacons:recipe_ingredients/golden_apple"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -20,7 +20,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "L": {
-      "item": "personalbeacons:lonsdaleite_crystal"
+      "tag": "c:gems/lonsdaleite"
     }
   },
   "result": {

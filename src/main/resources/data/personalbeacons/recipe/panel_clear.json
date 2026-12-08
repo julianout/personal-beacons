@@ -8,10 +8,10 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:gold_nugget"
+      "tag": "c:nuggets/gold"
     },
     "F": {
-      "item": "minecraft:glass"
+      "tag": "c:glass_blocks/colorless"
     },
     "C": {
       "item": "personalbeacons:connector"

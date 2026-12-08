@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:aethium_block"
+            "items": "#c:storage_blocks/aethium"
           }
         ]
       }

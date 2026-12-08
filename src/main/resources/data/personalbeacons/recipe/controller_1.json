@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:litherite_block"
+      "tag": "c:storage_blocks/litherite"
     },
     "M": {
       "item": "personalbeacons:mica"

@@ -8,10 +8,10 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:gold_nugget"
+      "tag": "c:nuggets/gold"
     },
     "F": {
-      "item": "minecraft:iron_bars"
+      "tag": "personalbeacons:recipe_ingredients/iron_bars"
     },
     "C": {
       "item": "personalbeacons:connector"

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["GLG", "RER", "GLG"],
+  "key": {
+    "G": { "tag": "c:ingots/gold" },
+    "L": { "tag": "c:gems/litherite" },
+    "R": { "tag": "c:dusts/redstone" },
+    "E": { "tag": "personalbeacons:recipe_ingredients/echo_shard" }
+  },
+  "result": { "id": "personalbeacons:sharing_block", "count": 1 }
+}

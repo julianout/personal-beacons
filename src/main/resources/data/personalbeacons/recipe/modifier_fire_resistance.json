@@ -8,10 +8,10 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:kyronite_crystal"
+      "tag": "c:gems/kyronite"
     },
     "O": {
-      "item": "minecraft:shield"
+      "tag": "c:tools/shield"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -20,10 +20,10 @@
       "item": "personalbeacons:modifier_null"
     },
     "L": {
-      "item": "personalbeacons:lonsdaleite_crystal"
+      "tag": "c:gems/lonsdaleite"
     },
     "S": {
-      "item": "minecraft:magma_block"
+      "tag": "personalbeacons:recipe_ingredients/magma_block"
     }
   },
   "result": {

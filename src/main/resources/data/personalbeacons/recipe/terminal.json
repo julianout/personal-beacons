@@ -8,16 +8,16 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:glass_pane"
+      "tag": "c:glass_panes/colorless"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "I": {
       "item": "personalbeacons:interconnect"
     },
     "C": {
-      "item": "personalbeacons:litherite_crystal"
+      "tag": "c:gems/litherite"
     }
   },
   "result": {

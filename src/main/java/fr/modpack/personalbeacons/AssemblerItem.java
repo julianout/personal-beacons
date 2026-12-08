@@ -83,7 +83,7 @@ final class AssemblerItem extends Item {
         boolean incomplete = false;
         for (StructurePlans.Cell cell : plan.cells) {
             BlockPos target = controller.offset(cell.offset);
-            BeaconTile.CellState state = BeaconTile.inspectCell(level, claims, controller, plan.tier, cell, target);
+            BeaconTile.CellState state = BeaconTile.inspectCell(level, claims, controller, plan, cell, target);
             if (state == BeaconTile.CellState.CORRECT) {
                 continue;
             }
@@ -92,9 +92,9 @@ final class AssemblerItem extends Item {
                 || !mayAlter(level, target, player)) {
                 continue;
             }
-            ItemStack supply = creative ? new ItemStack(cell.role.defaultBlock(plan.tier))
-                : findSupply(player.getInventory(), cell.role, plan.tier);
-            if (isSupply(supply, cell.role, plan.tier) && place(level, player, target, supply)) {
+            ItemStack supply = creative ? new ItemStack(plan.defaultBlock(cell.role))
+                : findSupply(player.getInventory(), cell.role, plan);
+            if (isSupply(supply, cell.role, plan) && place(level, player, target, supply)) {
                 placed = true;
                 if (!creative) {
                     supply.shrink(1);
@@ -110,20 +110,20 @@ final class AssemblerItem extends Item {
         }
     }
 
-    private static ItemStack findSupply(Inventory inventory, StructurePlans.Role role, int tier) {
+    private static ItemStack findSupply(Inventory inventory, StructurePlans.Role role, StructurePlans.Plan plan) {
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (isSupply(stack, role, tier)) {
+            if (isSupply(stack, role, plan)) {
                 return stack;
             }
         }
         ItemStack offhand = inventory.offhand.getFirst();
-        return isSupply(offhand, role, tier) ? offhand : ItemStack.EMPTY;
+        return isSupply(offhand, role, plan) ? offhand : ItemStack.EMPTY;
     }
 
-    private static boolean isSupply(ItemStack stack, StructurePlans.Role role, int tier) {
+    private static boolean isSupply(ItemStack stack, StructurePlans.Role role, StructurePlans.Plan plan) {
         return !stack.isEmpty() && stack.getItem() instanceof BlockItem item
-            && role.accepts(item.getBlock().defaultBlockState(), tier);
+            && plan.accepts(role, item.getBlock().defaultBlockState());
     }
 
     private static boolean place(ServerLevel level, ServerPlayer player, BlockPos pos, ItemStack supply) {
@@ -171,7 +171,7 @@ final class AssemblerItem extends Item {
                 }
                 BeaconClaims.Claim claim = claims.at(level, target);
                 if (claim != null && claim.controller().equals(controller)
-                    && cell.role.accepts(level.getBlockState(target), beacon.tier())) {
+                    && beacon.plan().accepts(cell.role, level.getBlockState(target))) {
                     removed |= player.gameMode.destroyBlock(target);
                 }
             }
@@ -210,7 +210,7 @@ final class AssemblerItem extends Item {
         BlockPos firstObstacle = null;
         for (StructurePlans.Cell cell : plan.cells) {
             BlockPos target = controller.offset(cell.offset);
-            BeaconTile.CellState state = BeaconTile.inspectCell(level, claims, controller, plan.tier, cell, target);
+            BeaconTile.CellState state = BeaconTile.inspectCell(level, claims, controller, plan, cell, target);
             if (state != BeaconTile.CellState.CORRECT) {
                 missing.merge(cell.role, 1, Integer::sum);
             }

@@ -8,13 +8,13 @@
   ],
   "key": {
     "P": {
-      "item": "minecraft:black_concrete_powder"
+      "tag": "personalbeacons:recipe_ingredients/black_concrete_powder"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "I": {
-      "item": "minecraft:iron_block"
+      "tag": "c:storage_blocks/iron"
     }
   },
   "result": {

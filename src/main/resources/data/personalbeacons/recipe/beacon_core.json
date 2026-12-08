@@ -8,13 +8,13 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:litherite_block"
+      "tag": "c:storage_blocks/litherite"
     },
     "M": {
       "item": "personalbeacons:mica"
     },
     "C": {
-      "item": "minecraft:beacon"
+      "tag": "personalbeacons:recipe_ingredients/beacon"
     },
     "I": {
       "item": "personalbeacons:interconnect"

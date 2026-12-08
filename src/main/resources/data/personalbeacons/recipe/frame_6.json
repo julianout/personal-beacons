@@ -8,10 +8,10 @@
   ],
   "key": {
     "A": {
-      "item": "minecraft:nether_star"
+      "tag": "c:nether_stars"
     },
     "T": {
-      "item": "personalbeacons:aethium_crystal"
+      "tag": "c:gems/aethium"
     },
     "C": {
       "item": "personalbeacons:frame_5"

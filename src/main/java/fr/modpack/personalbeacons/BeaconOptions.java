@@ -1,6 +1,5 @@
 package fr.modpack.personalbeacons;
 
-import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -16,8 +15,9 @@ import org.jetbrains.annotations.Nullable;
 final class BeaconOptions {
     static final int LIST_LIMIT = 32;
     final Set<UUID> guests = new LinkedHashSet<>();
-    final Set<Modifier> shared = EnumSet.noneOf(Modifier.class);
+    final Set<BeaconModule> shared = new LinkedHashSet<>();
     final Set<ResourceLocation> magnetItems = new LinkedHashSet<>();
+    boolean enabled = true;
     boolean zone;
     boolean magnetEnabled = true;
     int previewTier;
@@ -25,6 +25,7 @@ final class BeaconOptions {
 
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
+        tag.putBoolean("Enabled", enabled);
         tag.putBoolean("Zone", zone);
         tag.putBoolean("MagnetEnabled", magnetEnabled);
         tag.putInt("PreviewTier", previewTier);
@@ -32,7 +33,7 @@ final class BeaconOptions {
         guests.forEach(guest -> guestList.add(NbtUtils.createUUID(guest)));
         tag.put("Guests", guestList);
         ListTag shareList = new ListTag();
-        shared.forEach(effect -> shareList.add(StringTag.valueOf(effect.suffix)));
+        shared.forEach(effect -> shareList.add(StringTag.valueOf(effect.storageKey())));
         tag.put("Shared", shareList);
         ListTag filter = new ListTag();
         magnetItems.forEach(item -> filter.add(StringTag.valueOf(item.toString())));
@@ -44,9 +45,11 @@ final class BeaconOptions {
     }
 
     void load(CompoundTag tag) {
+        enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         zone = tag.getBoolean("Zone");
         magnetEnabled = !tag.contains("MagnetEnabled") || tag.getBoolean("MagnetEnabled");
-        previewTier = Math.clamp(tag.getInt("PreviewTier"), 0, 6);
+        int savedTier = tag.getInt("PreviewTier");
+        previewTier = StructurePlans.find(savedTier) != null ? savedTier : 0;
         guests.clear();
         for (Tag guest : tag.getList("Guests", Tag.TAG_INT_ARRAY)) {
             try {
@@ -59,8 +62,8 @@ final class BeaconOptions {
         }
         shared.clear();
         ListTag shareList = tag.getList("Shared", Tag.TAG_STRING);
-        for (Modifier effect : Modifier.values()) {
-            if (effect.isPotion() && shareList.contains(StringTag.valueOf(effect.suffix))) {
+        for (BeaconModule effect : BeaconApi.modules()) {
+            if (effect.isPotion() && shareList.contains(StringTag.valueOf(effect.storageKey()))) {
                 shared.add(effect);
             }
         }

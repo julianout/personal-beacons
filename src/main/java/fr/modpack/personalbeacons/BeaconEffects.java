@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Abilities;
@@ -54,17 +55,17 @@ public final class BeaconEffects {
     }
 
     public static void apply(ServerLevel world, BlockPos controller, ServerPlayer owner,
-                             int tier, Map<Modifier, Integer> modifiers) {
+                             int tier, Map<BeaconModule, Integer> modifiers) {
         if (!owner.isAlive()) {
             revoke(world, controller);
             return;
         }
 
-        for (Map.Entry<Modifier, Integer> entry : modifiers.entrySet()) {
+        for (Map.Entry<BeaconModule, Integer> entry : modifiers.entrySet()) {
             Holder<MobEffect> potion = entry.getKey().potion();
             int level = Math.min(tier, entry.getValue());
             if (potion != null && level > 0) {
-                applyPotion(owner, potion, level - 1, entry.getKey() == Modifier.HEALTH_BOOST, POTION_DURATION);
+                applyPotion(owner, potion, level - 1, potion.equals(MobEffects.HEALTH_BOOST), POTION_DURATION);
             }
         }
 
@@ -81,12 +82,12 @@ public final class BeaconEffects {
                 server, new Source(world, controller), owner, new FlightContribution(grantsFlight, speed));
     }
 
-    static void applyZone(ServerPlayer player, int tier, Map<Modifier, Integer> installed, Set<Modifier> shared) {
-        for (Modifier effect : shared) {
+    static void applyZone(ServerPlayer player, int tier, Map<BeaconModule, Integer> installed, Set<BeaconModule> shared) {
+        for (BeaconModule effect : shared) {
             Holder<MobEffect> potion = effect.potion();
             int level = Math.min(tier, installed.getOrDefault(effect, 0));
             if (potion != null && level > 0) {
-                applyPotion(player, potion, level - 1, effect == Modifier.HEALTH_BOOST, ZONE_DURATION);
+                applyPotion(player, potion, level - 1, potion.equals(MobEffects.HEALTH_BOOST), ZONE_DURATION);
             }
         }
     }

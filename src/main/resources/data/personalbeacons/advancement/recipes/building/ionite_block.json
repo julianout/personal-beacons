@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:ionite_crystal"
+            "items": "#c:gems/ionite"
           }
         ]
       }

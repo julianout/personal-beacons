@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:kyronite_block"
+      "tag": "c:storage_blocks/kyronite"
     }
   ],
   "result": {

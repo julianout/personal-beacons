@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:aethium_block"
+      "tag": "c:storage_blocks/aethium"
     }
   ],
   "result": {

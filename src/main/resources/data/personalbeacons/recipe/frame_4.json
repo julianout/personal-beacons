@@ -8,16 +8,16 @@
   ],
   "key": {
     "A": {
-      "item": "minecraft:emerald"
+      "tag": "c:gems/emerald"
     },
     "T": {
-      "item": "personalbeacons:pladium_crystal"
+      "tag": "c:gems/pladium"
     },
     "C": {
       "item": "personalbeacons:frame_3"
     },
     "B": {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     }
   },
   "result": {

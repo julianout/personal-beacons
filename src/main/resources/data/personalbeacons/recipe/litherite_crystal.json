@@ -8,16 +8,16 @@
   ],
   "key": {
     "L": {
-      "item": "minecraft:lime_dye"
+      "tag": "c:dyes/lime"
     },
     "G": {
-      "item": "minecraft:green_dye"
+      "tag": "c:dyes/green"
     },
     "F": {
-      "item": "minecraft:flint"
+      "tag": "personalbeacons:recipe_ingredients/flint"
     },
     "D": {
-      "item": "minecraft:diamond"
+      "tag": "c:gems/diamond"
     }
   },
   "result": {

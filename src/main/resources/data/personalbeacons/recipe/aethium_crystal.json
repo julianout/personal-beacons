@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:ionite_crystal"
+      "tag": "c:gems/ionite"
     },
     {
-      "item": "minecraft:wither_skeleton_skull"
+      "tag": "personalbeacons:recipe_ingredients/wither_skeleton_skull"
     },
     {
-      "item": "minecraft:nether_star"
+      "tag": "c:nether_stars"
     }
   ],
   "result": {

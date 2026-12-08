@@ -46,6 +46,7 @@
     "personalbeacons:modifier_water_breathing",
     "personalbeacons:panel",
     "personalbeacons:panel_clear",
-    "personalbeacons:pladium_block"
+    "personalbeacons:pladium_block",
+    "personalbeacons:sharing_block"
   ]
 }

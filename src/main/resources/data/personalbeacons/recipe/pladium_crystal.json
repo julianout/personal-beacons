@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:kyronite_crystal"
+      "tag": "c:gems/kyronite"
     },
     {
-      "item": "minecraft:emerald"
+      "tag": "c:gems/emerald"
     },
     {
-      "item": "minecraft:prismarine"
+      "tag": "personalbeacons:recipe_ingredients/prismarine"
     }
   ],
   "result": {

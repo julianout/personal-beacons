@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "personalbeacons:block/panel",
+    "north": "personalbeacons:block/frame_2_end",
+    "south": "personalbeacons:block/controller_2_active_top",
+    "east": "personalbeacons:block/panel",
+    "west": "personalbeacons:block/panel",
+    "up": "personalbeacons:block/panel",
+    "down": "personalbeacons:block/panel"
+  }
+}

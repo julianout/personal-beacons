@@ -4,10 +4,53 @@ plugins {
 }
 
 group = 'fr.modpack.personalbeacons'
-version = '1.3.7'
+version = '1.4.0'
 base.archivesName = 'personal-beacons'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven {
+        url = 'https://repo.sleeping.town/'
+        content { includeGroup 'dev.emi' }
+    }
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        url = 'https://maven.ftb.dev/releases'
+        content { includeGroup 'dev.ftb.mods' }
+    }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+}
+
+def emi = 'dev.emi:emi-neoforge:1.1.22+1.21.1'
+def jeiVersion = '19.27.0.336'
+def jade = 'maven.modrinth:jade:15.10.5+neoforge'
+def ftbTeams = 'dev.ftb.mods:ftb-teams-neoforge:2101.1.12'
+
+dependencies {
+    compileOnly "${emi}:api"
+    compileOnly "mezz.jei:jei-1.21.1-common-api:${jeiVersion}"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jeiVersion}"
+    compileOnly jade
+    compileOnly(ftbTeams) { transitive = false }
+
+    if (providers.gradleProperty('compatRuntime').isPresent()) {
+        runtimeOnly emi
+        runtimeOnly "mezz.jei:jei-1.21.1-neoforge:${jeiVersion}"
+        runtimeOnly jade
+        runtimeOnly ftbTeams
+    }
+}
 
 neoForge {
     version = '21.1.268'
@@ -46,7 +89,26 @@ tasks.withType(AbstractArchiveTask).configureEach {
 }
 
 processResources {
+    inputs.property('modVersion', version)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(modVersion: project.version)
+    }
     from('donnees-balise-personnelle/structures.json') {
         into 'assets/personalbeacons/blueprints'
     }
+}
+
+sourceSets {
+    exampleAddon {
+        java.srcDir('examples/addon/src/main/java')
+        resources.srcDir('examples/addon/src/main/resources')
+        compileClasspath += main.output + main.compileClasspath
+    }
+}
+
+tasks.register('exampleAddonJar', Jar) {
+    archiveBaseName = 'personal-beacons-example-addon'
+    archiveVersion = '1.0.0'
+    destinationDirectory = layout.buildDirectory.dir('examples')
+    from sourceSets.exampleAddon.output
 }

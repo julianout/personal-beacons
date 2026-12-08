@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:lonsdaleite_block"
+            "items": "#c:storage_blocks/lonsdaleite"
           }
         ]
       }

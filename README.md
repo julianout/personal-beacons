@@ -8,7 +8,7 @@ Personal Beacons ajoute à Minecraft une balise personnelle multibloc à six pal
 - Télécharger le JAR depuis [Releases](../../releases) ou le compiler avec la commande ci-dessous. Copier le JAR dans le dossier `mods` du profil NeoForge. Retirer le JAR de la version précédente. En multijoueur, utiliser la même version sur le serveur et sur les clients.
 - Pour alimenter la machine, fournir du FE avec un générateur et un câble compatibles du modpack. L’entrée du contrôleur accepte les six faces.
 
-La version 1.3.7 utilise l’identifiant `personalbeacons`. Démarrer un nouveau monde pour cette édition et conserver les anciens mondes avec leur version d’origine. Adapter les recettes, tags et scripts du modpack au nouvel espace de noms.
+Les mondes Personal Beacons 1.3.7 conservent leurs balises T1 à T6 en 1.4.0. Pour les mondes créés avec Aura Relay, conserver la version d’origine. Le passage à l’identifiant `personalbeacons` demande aussi d’adapter les recettes, tags et scripts du modpack qui utilisaient l’ancien espace de noms.
 
 ## Construire la première balise
 
@@ -21,6 +21,8 @@ La version 1.3.7 utilise l’identifiant `personalbeacons`. Démarrer un nouveau
 Un clic droit sur le contrôleur ouvre l’interface de la balise avec la main principale vide ou un bloc en main. S’accroupir permet de poser le bloc contre le contrôleur. Maj + clic droit avec l’assembleur retire le bloc ciblé en survie. En créatif, la même action sur le contrôleur retire les composants de la structure formée. Le clic droit simple en créatif remplit les emplacements libres avec les pièces par défaut.
 
 Si l’alimentation ou la structure s’interrompt, les potions déjà reçues expirent naturellement. Le vol accordé par Personal Beacons disparaît dès que la dernière source de ce vol s’arrête.
+
+Un contrôleur en marche émet un faisceau de la couleur de son palier. Le faisceau s’éteint dès que le contrôleur s’arrête, y compris si la réserve est vide ou s’il reçoit un signal de redstone.
 
 ## Pièces par palier
 
@@ -54,17 +56,51 @@ Déposer un modificateur dans la case dédiée, ou faire Maj + clic dessus depui
 
 Le contrôleur utilise aussi son coût de fonctionnement habituel. Le coût par action, la recharge, le palier minimal, la portée de l’aimant, la liste de Purge et les dimensions accessibles au rappel se règlent côté serveur. Les dimensions différentes sont bloquées pour le rappel par défaut.
 
-Le diagnostic du contrôleur indique les modules installés qui demandent un palier supérieur.
+Le diagnostic du contrôleur indique les modules installés qui sont désactivés ou qui demandent un palier supérieur.
+
+## Disponibilité des modificateurs
+
+Dans `serverconfig/personalbeacons-server.toml`, chaque modificateur actif a une option `enabled`. Ce réglage désactive le vol créatif dans le monde.
+
+```toml
+[modifierAvailability.creative_flight]
+enabled = false
+minimumTier = 1
+```
+
+Avec `enabled = true`, `minimumTier` verrouille l’effet jusqu’au palier indiqué, de 1 à 6. Pour les six modules à déclenchement, le palier se règle toujours sous `actions.<modificateur>.minimumTier`. Un module désactivé ou verrouillé occupe sa case et reste récupérable. Il ne produit pas d’effet et ne contribue pas au coût énergétique.
 
 ## Terminal, zone et évolution
 
 1. Utiliser le terminal sur ton propre contrôleur pour le lier. Un clic droit en l’air affiche le diagnostic et des boutons dans le chat. Ouvrir le chat pour cliquer, en gardant le terminal en main.
 2. Pour régler l’aimant, cliquer sur **Ajouter au filtre** et saisir un identifiant comme `minecraft:iron_ingot`. Un filtre vide accepte tous les objets éligibles. Un datapack ou KubeJS peut exclure des objets avec le tag `personalbeacons:magnet_ignored`.
 3. Pour le rappel, se tenir à moins de 16 blocs du contrôleur sur un sol sûr avec deux blocs d’air au-dessus, puis cliquer sur **Enregistrer ici**. Le contrôleur et le point doivent rester chargés.
-4. Pour partager des effets, basculer le contrôleur en mode **de zone**, ajouter les invités par leur nom puis cliquer sur les effets de potion à partager. Les joueurs autorisés les reçoivent dans le rayon de la balise. Les effets liés au vol et les actions personnelles restent réservés au mode personnel.
+4. Pour partager des effets, insérer un **bloc de partage** dans une case de modificateur, à la main ou via l’interface du contrôleur. Basculer le terminal en mode **de zone** puis choisir les potions à partager. Dans le rayon de la balise, les membres de l’équipe FTB Teams du propriétaire et les invités manuels se partagent les places disponibles. Les effets liés au vol et les actions restent réservés au mode personnel.
 5. Pour préparer une amélioration, choisir le palier dans le terminal, puis faire un clic gauche sur le contrôleur avec l’assembleur. Le bleu marque les cases libres à remplir, l’orange les cadres à remplacer et le rouge les positions bloquées. Le palier choisi sert à l’aperçu. Le clic droit continue d’assembler la structure correspondant au contrôleur posé.
 
 Les commandes du terminal sont regroupées sous `/personalbeacons`.
+
+## Bloc de partage
+
+Chaque bloc de partage occupe une case de modificateur de la structure. Pour revenir au mode personnel, remplacer le dernier bloc de partage par un modificateur neutre ou désactiver le partage côté serveur. Les invités et les potions choisies sont conservés pour une réactivation. En cas de manque de places ou d’énergie, la balise sert en priorité les invités les plus proches. Le propriétaire garde sa place et paie le coût normal de la balise.
+
+Les options se trouvent dans `personalbeacons-server.toml`.
+
+```toml
+[sharing]
+enabled = true
+playersPerBlock = 1
+energyPerPlayer = 10240
+```
+
+`playersPerBlock = 0` rend le nombre de places illimité dès qu’un bloc de partage est installé. Une valeur positive ajoute ce nombre de places par bloc. `energyPerPlayer` est le coût en FE débité chaque seconde pour chaque joueur supplémentaire servi. `enabled = false` désactive le partage sur le serveur.
+
+## EMI, JEI et Jade
+
+- Dans **EMI** ou **JEI**, ouvrir les recettes d’un contrôleur (`R` par défaut) pour consulter le plan de son palier, ou les usages de l’assembleur (`U`) pour voir tous les plans. Les commandes de l’aperçu permettent de parcourir la structure couche par couche. Les recettes d’un modificateur affichent aussi son palier minimal et sa disponibilité.
+- Avec **Jade** installé côté client et serveur, viser un contrôleur pour voir ses effets actifs et la barre d’énergie de Jade.
+
+En multijoueur, EMI et JEI récupèrent les réglages serveur à la connexion. Après un changement de configuration sur le serveur, se reconnecter pour actualiser les fiches.
 
 ## Développement
 
@@ -74,7 +110,11 @@ Installer un JDK 21 et vérifier que `java -version` l’utilise. Le wrapper Gra
 .\gradlew.bat build
 ```
 
-Le résultat est `build/libs/personal-beacons-1.3.7.jar`. Utiliser `./gradlew build` sous Linux ou macOS. Pour lancer un client de développement, utiliser la tâche `runClient`.
+Le résultat est `build/libs/personal-beacons-1.4.0.jar`, avec les six tiers de base. Utiliser `./gradlew build` sous Linux ou macOS. Pour lancer un client de développement, utiliser la tâche `runClient`.
+
+La tâche `exampleAddonJar` compile séparément l’[addon d’exemple](examples/addon/README.md) dans `build/examples`.
+
+Ajouter `-PcompatRuntime` à `runClient` pour charger EMI, JEI, Jade et FTB Teams dans le client de développement.
 
 - Les plans sont dans [structures.json](donnees-balise-personnelle/structures.json) et sont intégrés au JAR par Gradle.
 - Les recettes et les tables de butin sont dans [les données du mod](src/main/resources/data).
@@ -102,6 +142,22 @@ Les structures acceptent les blocs déclarés dans `personalbeacons:panels`, `pe
 ```js
 ServerEvents.tags('block', event => {
   event.add('personalbeacons:panels', 'minecraft:polished_deepslate')
+})
+```
+
+Les sept cristaux et leurs blocs de stockage ont des tags d’objets `c:gems/<minéral>` et `c:storage_blocks/<minéral>`, par exemple `c:gems/litherite` et `c:storage_blocks/litherite`. Les recettes utilisent aussi des tags communs pour les ingrédients vanilla qui ont un équivalent NeoForge, et des tags `personalbeacons:recipe_ingredients/<objet>` pour les autres, dont `dragon_breath` et `elytra`. Ce script ajoute la larme de Ghast comme substitut au souffle de dragon.
+
+```js
+ServerEvents.tags('item', event => {
+  event.add('personalbeacons:recipe_ingredients/dragon_breath', 'minecraft:ghast_tear')
+})
+```
+
+La recette du bloc de partage porte l’identifiant `personalbeacons:sharing_block`. Elle utilise des tags pour l’or, la redstone, la litherite et l’éclat d’écho. Cet exemple ajoute la perle de l’Ender comme substitut à l’éclat d’écho. Pour modifier la forme ou le rendement du craft, remplacer la recette par son identifiant dans `ServerEvents.recipes`.
+
+```js
+ServerEvents.tags('item', event => {
+  event.add('personalbeacons:recipe_ingredients/echo_shard', 'minecraft:ender_pearl')
 })
 ```
 

@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:kyronite_block"
+      "tag": "c:storage_blocks/kyronite"
     },
     "M": {
       "item": "personalbeacons:mica"

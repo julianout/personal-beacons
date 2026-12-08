@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:ionite_crystal"
+      "tag": "c:gems/ionite"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -17,7 +17,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "O": {
-      "item": "minecraft:shield"
+      "tag": "c:tools/shield"
     },
     "I": {
       "item": "personalbeacons:interconnect"

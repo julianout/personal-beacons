@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "personalbeacons:block/sharing_block" }
+  }
+}

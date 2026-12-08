@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:litherite_crystal"
+            "items": "#c:gems/litherite"
           }
         ]
       }

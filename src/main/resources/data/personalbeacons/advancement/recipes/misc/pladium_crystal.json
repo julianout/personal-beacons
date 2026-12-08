@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:kyronite_crystal"
+            "items": "#c:gems/kyronite"
           }
         ]
       }

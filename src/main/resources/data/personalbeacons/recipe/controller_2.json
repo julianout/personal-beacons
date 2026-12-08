@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:erodium_block"
+      "tag": "c:storage_blocks/erodium"
     },
     "M": {
       "item": "personalbeacons:mica"

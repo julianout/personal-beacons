@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:litherite_block"
+            "items": "#c:storage_blocks/litherite"
           }
         ]
       }

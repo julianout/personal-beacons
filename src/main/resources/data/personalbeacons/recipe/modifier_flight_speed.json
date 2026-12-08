@@ -8,10 +8,10 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:ionite_crystal"
+      "tag": "c:gems/ionite"
     },
     "O": {
-      "item": "minecraft:leather"
+      "tag": "c:leathers"
     },
     "M": {
       "item": "personalbeacons:mica"
@@ -20,7 +20,7 @@
       "item": "personalbeacons:modifier_null"
     },
     "L": {
-      "item": "personalbeacons:lonsdaleite_crystal"
+      "tag": "c:gems/lonsdaleite"
     },
     "S": {
       "item": "personalbeacons:speed_component"

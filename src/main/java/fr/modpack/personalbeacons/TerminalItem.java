@@ -178,9 +178,20 @@ final class TerminalItem extends Item {
     private static void show(ServerPlayer player, BeaconTile beacon) {
         beacon.describe(player);
         BeaconOptions options = beacon.options;
+        int sharingSlots = beacon.sharingCapacity();
         player.sendSystemMessage(Component.translatable("personalbeacons.terminal.mode",
-            Component.translatable(options.zone ? "personalbeacons.terminal.zone" : "personalbeacons.terminal.personal"),
+            Component.translatable(options.zone && sharingSlots > 0 ? "personalbeacons.terminal.zone" : "personalbeacons.terminal.personal"),
             beacon.zoneRadius()).append(" ").append(button("toggle", "zone", false)));
+        if (!BeaconConfig.SHARING_ENABLED.get()) {
+            player.sendSystemMessage(Component.translatable("personalbeacons.terminal.sharing_disabled"));
+        } else if (sharingSlots == 0) {
+            player.sendSystemMessage(Component.translatable("personalbeacons.terminal.sharing_missing"));
+        } else {
+            Object limit = BeaconConfig.SHARING_PLAYERS_PER_BLOCK.get() == 0
+                ? Component.translatable("personalbeacons.terminal.sharing_unlimited") : sharingSlots;
+            player.sendSystemMessage(Component.translatable("personalbeacons.terminal.sharing_capacity", limit,
+                BeaconConfig.SHARING_ENERGY_PER_PLAYER.get()));
+        }
         player.sendSystemMessage(Component.translatable("personalbeacons.terminal.magnet",
             Component.translatable(options.magnetEnabled ? "options.on" : "options.off"), options.magnetItems.toString())
             .append(" ").append(button("toggle", "magnet", false)).append(" ")
@@ -189,8 +200,11 @@ final class TerminalItem extends Item {
             .append(button("clear", "filter clear", false)));
         MutableComponent tiers = Component.translatable("personalbeacons.terminal.preview",
             Math.max(beacon.tier(), options.previewTier));
-        for (int tier = beacon.tier(); tier <= 6; tier++) {
-            int target = tier;
+        for (var plan : StructurePlans.all()) {
+            int target = plan.tier;
+            if (target < beacon.tier()) {
+                continue;
+            }
             tiers.append(" ").append(Component.literal("[T" + target + "]").withStyle(style -> style
                 .withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, COMMAND + "preview " + target))));
         }
@@ -203,11 +217,11 @@ final class TerminalItem extends Item {
                 .append(" ").append(button("add_guest", "guest add ", true)).append(" ")
                 .append(button("remove", "guest remove ", true)));
             MutableComponent effects = Component.translatable("personalbeacons.terminal.shared");
-            for (Modifier modifier : Modifier.values()) {
+            for (BeaconModule modifier : BeaconApi.modules()) {
                 if (modifier.isPotion() && beacon.hasModule(modifier)) {
-                    effects.append(" ").append(Component.translatable("personalbeacons.effect." + modifier.suffix)
+                    effects.append(" ").append(modifier.effectName().copy()
                         .withStyle(style -> style.withColor(options.shared.contains(modifier) ? ChatFormatting.GREEN : ChatFormatting.GRAY)
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, COMMAND + "share " + modifier.suffix))));
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, COMMAND + "share " + modifier.storageKey()))));
                 }
             }
             player.sendSystemMessage(effects);
@@ -234,17 +248,30 @@ final class TerminalItem extends Item {
                 })))
             .then(Commands.literal("magnet").executes(context -> update(context.getSource().getPlayerOrException(),
                 (player, beacon) -> { beacon.options.magnetEnabled = !beacon.options.magnetEnabled; return true; })))
-            .then(Commands.literal("preview").then(Commands.argument("tier", IntegerArgumentType.integer(1, 6))
+            .then(Commands.literal("preview").then(Commands.argument("tier", IntegerArgumentType.integer(1))
+                .suggests((context, builder) -> {
+                    for (var plan : StructurePlans.all()) {
+                        if (Integer.toString(plan.tier).startsWith(builder.getRemaining())) {
+                            builder.suggest(plan.tier);
+                        }
+                    }
+                    return builder.buildFuture();
+                })
                 .executes(context -> update(context.getSource().getPlayerOrException(), (player, beacon) -> {
-                    beacon.options.previewTier = Math.max(beacon.tier(), IntegerArgumentType.getInteger(context, "tier"));
+                    int tier = IntegerArgumentType.getInteger(context, "tier");
+                    if (StructurePlans.find(tier) == null) {
+                        player.sendSystemMessage(Component.translatable("personalbeacons.terminal.invalid_tier", tier));
+                        return false;
+                    }
+                    beacon.options.previewTier = Math.max(beacon.tier(), tier);
                     return true;
                 }))))
             .then(Commands.literal("anchor").executes(context -> update(context.getSource().getPlayerOrException(), TerminalItem::setAnchor)))
-            .then(Commands.literal("share").then(Commands.argument("effect", StringArgumentType.word())
+            .then(Commands.literal("share").then(Commands.argument("effect", StringArgumentType.greedyString())
                 .suggests((context, builder) -> {
-                    for (Modifier modifier : Modifier.values()) {
-                        if (modifier.isPotion() && modifier.suffix.startsWith(builder.getRemainingLowerCase())) {
-                            builder.suggest(modifier.suffix);
+                    for (BeaconModule modifier : BeaconApi.modules()) {
+                        if (modifier.isPotion() && modifier.storageKey().startsWith(builder.getRemainingLowerCase())) {
+                            builder.suggest(modifier.storageKey());
                         }
                     }
                     return builder.buildFuture();
@@ -301,8 +328,8 @@ final class TerminalItem extends Item {
     }
 
     private static boolean share(ServerPlayer player, BeaconTile beacon, String effect) {
-        for (Modifier candidate : Modifier.values()) {
-            if (candidate.isPotion() && candidate.suffix.equals(effect)) {
+        for (BeaconModule candidate : BeaconApi.modules()) {
+            if (candidate.isPotion() && candidate.storageKey().equals(effect)) {
                 if (!beacon.options.shared.remove(candidate)) {
                     beacon.options.shared.add(candidate);
                 }

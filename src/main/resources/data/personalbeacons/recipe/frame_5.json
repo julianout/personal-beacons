@@ -8,16 +8,16 @@
   ],
   "key": {
     "A": {
-      "item": "minecraft:nether_star"
+      "tag": "c:nether_stars"
     },
     "T": {
-      "item": "personalbeacons:ionite_crystal"
+      "tag": "c:gems/ionite"
     },
     "C": {
       "item": "personalbeacons:frame_4"
     },
     "B": {
-      "item": "minecraft:prismarine_shard"
+      "tag": "personalbeacons:recipe_ingredients/prismarine_shard"
     }
   },
   "result": {

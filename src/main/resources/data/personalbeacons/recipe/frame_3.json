@@ -8,16 +8,16 @@
   ],
   "key": {
     "A": {
-      "item": "minecraft:diamond"
+      "tag": "c:gems/diamond"
     },
     "T": {
-      "item": "personalbeacons:kyronite_crystal"
+      "tag": "c:gems/kyronite"
     },
     "C": {
       "item": "personalbeacons:frame_2"
     },
     "B": {
-      "item": "minecraft:quartz"
+      "tag": "c:gems/quartz"
     }
   },
   "result": {

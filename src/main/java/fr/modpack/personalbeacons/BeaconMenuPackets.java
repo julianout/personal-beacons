@@ -2,19 +2,22 @@ package fr.modpack.personalbeacons;
 
 import io.netty.handler.codec.DecoderException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 final class BeaconMenuPackets {
     private BeaconMenuPackets() {}
 
     static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1")
+        event.registrar("5")
             .playToClient(View.TYPE, View.CODEC, (view, context) -> context.enqueueWork(() -> {
                 if (context.player().containerMenu instanceof BeaconMenu menu) {
                     menu.receive(view);
@@ -32,13 +35,13 @@ final class BeaconMenuPackets {
         return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(PersonalBeacons.ID, path));
     }
 
-    record CellView(int stateId, int modifierId, int minimumTier, boolean reserved) {
-        static final CellView UNLOADED = new CellView(-1, -1, 0, false);
+    record CellView(int stateId, int minimumTier, boolean enabled, boolean reserved) {
+        static final CellView UNLOADED = new CellView(-1, 0, false, false);
     }
 
     record View(int menuId, int revision, int highlighted, int controllerState, List<CellView> cells, int energy,
-                int capacity, int rate, BeaconTile.Reason reason, boolean editable, boolean zone,
-                int feedbackIndex, ModuleExchange.Result feedback) implements CustomPacketPayload {
+                int capacity, boolean enabled, boolean canTogglePower, boolean editable, boolean zone,
+                int feedbackIndex, ModuleExchange.Result feedback, Set<Integer> installableItems) implements CustomPacketPayload {
         static final Type<View> TYPE = BeaconMenuPackets.type("beacon_view");
         static final StreamCodec<FriendlyByteBuf, View> CODEC = StreamCodec.ofMember(View::write, View::read);
 
@@ -54,8 +57,8 @@ final class BeaconMenuPackets {
             out.writeVarInt(controllerState);
             out.writeVarInt(energy);
             out.writeVarInt(capacity);
-            out.writeVarInt(rate);
-            out.writeEnum(reason);
+            out.writeBoolean(enabled);
+            out.writeBoolean(canTogglePower);
             out.writeBoolean(editable);
             out.writeBoolean(zone);
             out.writeVarInt(feedbackIndex);
@@ -64,10 +67,11 @@ final class BeaconMenuPackets {
             out.writeVarInt(cells.size());
             for (CellView cell : cells) {
                 out.writeVarInt(cell.stateId);
-                out.writeByte(cell.modifierId);
-                out.writeByte(cell.minimumTier);
+                out.writeVarInt(cell.minimumTier);
+                out.writeBoolean(cell.enabled);
                 out.writeBoolean(cell.reserved);
             }
+            out.writeCollection(installableItems, FriendlyByteBuf::writeVarInt);
         }
 
         private static View read(FriendlyByteBuf in) {
@@ -77,22 +81,24 @@ final class BeaconMenuPackets {
             int controller = in.readVarInt();
             int energy = in.readVarInt();
             int capacity = in.readVarInt();
-            int rate = in.readVarInt();
-            var reason = in.readEnum(BeaconTile.Reason.class);
+            boolean enabled = in.readBoolean();
+            boolean canTogglePower = in.readBoolean();
             boolean editable = in.readBoolean();
             boolean zone = in.readBoolean();
             int feedbackIndex = in.readVarInt();
             var feedback = new ModuleExchange.Result(in.readEnum(ModuleExchange.Code.class), in.readVarInt());
             int size = in.readVarInt();
-            if (size < 0 || size > 276) {
+            if (size < 0 || size > BeaconApi.MAX_CELLS) {
                 throw new DecoderException("Invalid length for beacon structure");
             }
             List<CellView> cells = new ArrayList<>(size);
             for (int i = 0; i < size; i++) {
-                cells.add(new CellView(in.readVarInt(), in.readByte(), in.readByte(), in.readBoolean()));
+                cells.add(new CellView(in.readVarInt(), in.readVarInt(), in.readBoolean(), in.readBoolean()));
             }
-            return new View(id, revision, highlighted, controller, List.copyOf(cells), energy, capacity, rate, reason,
-                editable, zone, feedbackIndex, feedback);
+            var installableItems = in.readCollection(FriendlyByteBuf.limitValue(HashSet::new, Inventory.INVENTORY_SIZE),
+                FriendlyByteBuf::readVarInt);
+            return new View(id, revision, highlighted, controller, List.copyOf(cells), energy, capacity, enabled, canTogglePower,
+                editable, zone, feedbackIndex, feedback, Set.copyOf(installableItems));
         }
     }
 

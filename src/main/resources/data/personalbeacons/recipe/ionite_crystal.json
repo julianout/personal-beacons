@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "personalbeacons:pladium_crystal"
+      "tag": "c:gems/pladium"
     },
     {
-      "item": "minecraft:ender_eye"
+      "tag": "personalbeacons:recipe_ingredients/ender_eye"
     },
     {
-      "item": "minecraft:dragon_breath"
+      "tag": "personalbeacons:recipe_ingredients/dragon_breath"
     }
   ],
   "result": {

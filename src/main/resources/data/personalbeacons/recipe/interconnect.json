@@ -11,7 +11,7 @@
       "item": "personalbeacons:connector"
     },
     "B": {
-      "item": "minecraft:black_concrete"
+      "tag": "personalbeacons:recipe_ingredients/black_concrete"
     }
   },
   "result": {

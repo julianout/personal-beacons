@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": {
-      "item": "personalbeacons:pladium_block"
+      "tag": "c:storage_blocks/pladium"
     },
     "M": {
       "item": "personalbeacons:mica"

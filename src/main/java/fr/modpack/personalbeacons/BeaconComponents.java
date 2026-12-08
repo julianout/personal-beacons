@@ -45,12 +45,17 @@ final class BeaconComponents {
         return usable(state) && state.is(PANELS);
     }
 
+    static boolean isSharingBlock(BlockState state) {
+        return state.is(ModContent.SHARING_BLOCK.get());
+    }
+
     @Nullable
-    static Modifier modifier(BlockState state) {
-        if (!usable(state)) {
+    static BeaconModule modifier(BlockState state) {
+        if (!usable(state) || isSharingBlock(state)) {
             return null;
         }
-        Modifier result = null;
+        BeaconModule declared = BeaconApi.declaredModifier(state.getBlock());
+        BeaconModule result = declared instanceof BeaconApi.ModifierDefinition ? declared : null;
         for (Map.Entry<Modifier, TagKey<Block>> entry : MODIFIERS.entrySet()) {
             if (state.is(entry.getValue())) {
                 if (result != null) {
@@ -64,10 +69,10 @@ final class BeaconComponents {
     }
 
     static boolean isComponent(BlockState state) {
-        return isPanel(state) || isFrame(state, 1) || modifier(state) != null;
+        return isSharingBlock(state) || isPanel(state) || isFrame(state, 1) || modifier(state) != null;
     }
 
-    private static boolean usable(BlockState state) {
+    static boolean usable(BlockState state) {
         return !state.isAir() && !state.hasBlockEntity() && state.getFluidState().isEmpty();
     }
 }

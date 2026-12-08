@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:aethium_crystal"
+            "items": "#c:gems/aethium"
           }
         ]
       }

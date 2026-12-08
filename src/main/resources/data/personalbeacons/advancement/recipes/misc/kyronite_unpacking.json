@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "personalbeacons:kyronite_block"
+            "items": "#c:storage_blocks/kyronite"
           }
         ]
       }
