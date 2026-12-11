@@ -1,9 +1,11 @@
 package fr.modpack.personalbeacons;
 
+import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -47,6 +49,13 @@ final class BeaconTile extends BlockEntity {
     private long nextValidation = Long.MIN_VALUE;
     private long lastValidation = Long.MIN_VALUE;
     private long validatedConfigRevision = Long.MIN_VALUE;
+    @Nullable private Set<BlockPos> validatedBinding;
+    private long layoutRevision;
+    private long energyCostRevision = Long.MIN_VALUE;
+    private long cachedEnergyCost;
+    @Nullable private StructurePlans.Plan cachedPlan;
+    private List<BlockPos> partPositions = List.of();
+    private BlockState[] partStates = new BlockState[0];
     private boolean formed;
     private boolean running;
     private boolean runningZone;
@@ -127,6 +136,9 @@ final class BeaconTile extends BlockEntity {
     }
 
     int currentEnergyCost() {
+        if (zoneMode() && !hasSharedEffect()) {
+            return 0;
+        }
         return (int) Math.min(Integer.MAX_VALUE, energyCost() + Math.ceilDiv(lastSharingEnergy, CYCLE_TICKS));
     }
 
@@ -209,7 +221,7 @@ final class BeaconTile extends BlockEntity {
                 problem = Reason.DISABLED;
             } else if (level.hasNeighborSignal(worldPosition)) {
                 problem = Reason.REDSTONE;
-            } else if (modifiers.isEmpty()) {
+            } else if (modifiers.isEmpty() || (zone && !hasSharedEffect())) {
                 problem = Reason.NO_EFFECT;
             } else if (!zone && (recipient == null || !recipient.isAlive())) {
                 problem = Reason.OWNER;
@@ -245,11 +257,12 @@ final class BeaconTile extends BlockEntity {
         }
     }
 
+    private boolean hasSharedEffect() {
+        return !java.util.Collections.disjoint(options.shared, modifiers.keySet());
+    }
+
     private void applyZone(ServerLevel level, int slots) {
         lastSharingEnergy = 0;
-        if (options.shared.stream().noneMatch(modifiers::containsKey)) {
-            return;
-        }
         int radius = zoneRadius();
         int price = BeaconConfig.SHARING_ENERGY_PER_PLAYER.get();
         int payableSlots = price == 0 ? slots : Math.min(slots, storedEnergy / price);
@@ -291,47 +304,76 @@ final class BeaconTile extends BlockEntity {
         }
         long now = level.getGameTime();
         long configRevision = BeaconConfig.reloadRevision();
-        if (configRevision == validatedConfigRevision && (now == lastValidation || now < nextValidation)) {
+        boolean sameRules = configRevision == validatedConfigRevision && cachedPlan == plan;
+        if (sameRules && (now == lastValidation || now < nextValidation)) {
             return;
         }
+        boolean canReuse = formed && sameRules && nextValidation != Long.MIN_VALUE;
         validatedConfigRevision = configRevision;
         lastValidation = now;
-        nextValidation = now + RECHECK_TICKS;
+        // Keep periodic validations spread across ticks after a batch of chunks loads.
+        long phase = Math.floorMod(HashCommon.murmurHash3(worldPosition.asLong()), RECHECK_TICKS);
+        nextValidation = now + Math.floorMod(phase - Math.floorMod(now, RECHECK_TICKS) - 1, RECHECK_TICKS) + 1;
         BeaconClaims claims = BeaconClaims.get(level);
-        List<BlockPos> parts = new ArrayList<>(plan.cells.size());
-        Map<BeaconModule, Integer> found = new LinkedHashMap<>();
-        int sharingBlocks = 0;
-        for (StructurePlans.Cell cell : plan.cells) {
-            BlockPos partPos = worldPosition.offset(cell.offset);
-            CellState cellState = inspectCell(level, claims, worldPosition, plan, cell, partPos);
-            if (cellState != CellState.CORRECT) {
-                invalidateLayout(level, cellState.reason, cellState != CellState.UNLOADED);
-                return;
-            }
-            parts.add(partPos);
-            if (cell.role == StructurePlans.Role.MODIFIER) {
-                BlockState state = level.getBlockState(partPos);
-                if (BeaconComponents.isSharingBlock(state)) {
-                    sharingBlocks++;
-                    continue;
-                }
-                BeaconModule installed = BeaconComponents.modifier(state);
-                if (installed != null && BeaconConfig.allows(installed, tier())) {
-                    found.merge(installed, 1, Integer::sum);
-                }
-            }
-        }
-        if (!claims.attach(level, worldPosition, owner, parts)) {
-            invalidateLayout(level, Reason.INCOMPATIBLE, true);
+        boolean sameClaims = canReuse && claims.stillBound(worldPosition, validatedBinding);
+        if (sameClaims && partsUnchanged(level)) {
             return;
         }
+        layoutRevision++;
+        if (cachedPlan != plan) {
+            partPositions = plan.cells.stream().map(cell -> worldPosition.offset(cell.offset)).toList();
+            partStates = new BlockState[partPositions.size()];
+            cachedPlan = plan;
+        }
+        Map<BeaconModule, Integer> found = new LinkedHashMap<>();
+        Map<BlockState, BeaconModule> resolvedModules = new IdentityHashMap<>();
+        int sharingBlocks = 0;
+        for (int i = 0; i < plan.cells.size(); i++) {
+            var role = plan.cells.get(i).role;
+            var partPos = partPositions.get(i);
+            var state = level.getBlockState(partPos);
+            partStates[i] = state;
+            boolean modifierSlot = role == StructurePlans.Role.MODIFIER;
+            boolean sharing = modifierSlot && BeaconComponents.isSharingBlock(state);
+            var module = modifierSlot && !sharing
+                ? resolvedModules.computeIfAbsent(state, BeaconComponents::modifier)
+                : null;
+            boolean accepts = modifierSlot ? sharing || module != null : plan.accepts(role, state);
+            if (!accepts) {
+                invalidateLayout(level, rejectedCell(state).reason, true);
+                return;
+            }
+            if (!sameClaims && !claims.canBindFromLiveController(level, partPos, worldPosition)) {
+                invalidateLayout(level, Reason.INCOMPATIBLE, true);
+                return;
+            }
+            if (sharing) {
+                sharingBlocks++;
+            } else if (module != null) {
+                found.merge(module, 1, Integer::sum);
+            }
+        }
+        if (!sameClaims) {
+            validatedBinding = claims.attachValidated(worldPosition, owner, partPositions);
+        }
+        found.keySet().removeIf(module -> !BeaconConfig.allows(module, plan.tier));
         if (!modifiers.equals(found)) {
             stop(level);
             modifiers.clear();
             modifiers.putAll(found);
+            energyCostRevision = Long.MIN_VALUE;
         }
         installedSharingBlocks = sharingBlocks;
         formed = true;
+    }
+
+    private boolean partsUnchanged(ServerLevel level) {
+        for (int i = 0; i < partPositions.size(); i++) {
+            if (level.getBlockState(partPositions.get(i)) != partStates[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static CellState inspectCell(ServerLevel level, BeaconClaims claims, BlockPos controller, StructurePlans.Plan plan,
@@ -343,17 +385,26 @@ final class BeaconTile extends BlockEntity {
             return CellState.UNLOADED;
         }
         BlockState state = level.getBlockState(part);
-        if (state.isAir()) {
-            return CellState.EMPTY;
-        }
         if (!plan.accepts(cell.role, state)) {
-            return state.getBlock() instanceof PartBlock || BeaconComponents.isComponent(state)
-                ? CellState.INCOMPATIBLE : CellState.OBSTRUCTED;
+            return rejectedCell(state);
         }
         return claims.canBind(level, part, controller) ? CellState.CORRECT : CellState.INCOMPATIBLE;
     }
 
+    private static CellState rejectedCell(BlockState state) {
+        if (state.isAir()) {
+            return CellState.EMPTY;
+        }
+        return state.getBlock() instanceof PartBlock || BeaconComponents.isComponent(state)
+            ? CellState.INCOMPATIBLE : CellState.OBSTRUCTED;
+    }
+
+    long layoutRevision() {
+        return layoutRevision;
+    }
+
     void structureChanged() {
+        layoutRevision++;
         nextValidation = Long.MIN_VALUE;
     }
 
@@ -380,9 +431,14 @@ final class BeaconTile extends BlockEntity {
         if (reason == Reason.UNLOADED) {
             structureChanged();
         }
+        if (formed || problem != reason) {
+            layoutRevision++;
+        }
+        validatedBinding = null;
         formed = false;
         problem = reason;
         modifiers.clear();
+        energyCostRevision = Long.MIN_VALUE;
         installedSharingBlocks = 0;
         stop(level);
     }
@@ -403,10 +459,16 @@ final class BeaconTile extends BlockEntity {
         if (modifiers.isEmpty()) {
             return 0;
         }
+        long revision = BeaconConfig.reloadRevision();
+        if (revision == energyCostRevision) {
+            return cachedEnergyCost;
+        }
         long total = BeaconConfig.BASE_COST.get();
         for (Map.Entry<BeaconModule, Integer> entry : modifiers.entrySet()) {
             total += (long) BeaconConfig.modifierCost(entry.getKey()) * entry.getValue();
         }
+        cachedEnergyCost = total;
+        energyCostRevision = revision;
         return total;
     }
 

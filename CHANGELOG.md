@@ -1,5 +1,26 @@
 # Journal des versions
 
+## 1.4.2
+
+Minecraft Java 1.21.1 · NeoForge 21.1 · Java 21
+
+- En mode zone, la balise coupe le faisceau et cesse de consommer des FE si aucun effet sélectionné n’est installé et autorisé. Elle redémarre quand un effet redevient disponible.
+- La vision nocturne partagée se renouvelle avant le clignotement de fin d’effet. Elle peut persister jusqu’à 13 secondes après la sortie de zone. Les autres effets de zone gardent leur durée de 3 secondes.
+- L’assembleur évite de placer des blocs sur les joueurs et les créatures qui occupent une case.
+- Construire ou démonter une balise ne force plus les autres balises de la dimension à revérifier tous leurs composants.
+- Le menu réutilise le plan et le surlignage blanc quand seule l’énergie change. Les changements d’inventaire et de structure actualisent les emplacements proposés.
+- Quand le partage est désactivé sur le serveur, le bloc de partage ne se surligne plus et son installation est refusée par le menu et l’assembleur. Les blocs déjà placés restent récupérables.
+- Le codec du contrôleur accepte les paliers d’addons supérieurs au T6. Le mod de base conserve ses six paliers.
+
+Sur un serveur, installer la même version sur le serveur et les clients. Les balises T1 à T6 déjà placées sont conservées.
+
+## 1.4.1
+
+- Répartit les vérifications des structures entre les ticks serveur pour réduire les pics de charge quand de nombreuses balises se chargent ensemble.
+- Réutilise les positions et les états des blocs déjà vérifiés lorsque la structure reste identique. Réduit les vérifications redondantes de l’appartenance des blocs et des modificateurs.
+- Met en cache le coût en énergie des modificateurs. Invalide les résultats concernés quand les modules, les réglages ou les tags changent.
+- Vérifie la présence des chunks de la structure sans créer de positions de bloc temporaires.
+
 ## 1.4.0
 
 - Ajoute une couleur et une description française et anglaise aux modificateurs.

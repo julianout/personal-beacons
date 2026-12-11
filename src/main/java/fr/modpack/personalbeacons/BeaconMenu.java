@@ -29,6 +29,10 @@ final class BeaconMenu extends AbstractContainerMenu {
     @Nullable BeaconMenuPackets.View view;
     private int revision;
     private int ticks;
+    private long layoutRevision = -1;
+    private long configRevision = -1;
+    private long nextEnvironmentCheck;
+    private final ItemStack[] previousItems = new ItemStack[Inventory.INVENTORY_SIZE];
     private int highlighted = -1;
     private int feedbackIndex = -1;
     private int gapIndex = -1;
@@ -166,6 +170,46 @@ final class BeaconMenu extends AbstractContainerMenu {
         if (beacon == null || !(beacon.getLevel() instanceof ServerLevel level) || !stillValid(player)) {
             return;
         }
+        // Entity collisions, external blocks and protection rules can change without a beacon event.
+        long now = level.getGameTime();
+        boolean refreshLayout = view == null || now >= nextEnvironmentCheck
+            || layoutRevision != beacon.layoutRevision() || configRevision != BeaconConfig.reloadRevision();
+        if (refreshLayout) {
+            layoutRevision = beacon.layoutRevision();
+            configRevision = BeaconConfig.reloadRevision();
+            nextEnvironmentCheck = now + 60;
+        }
+        var cells = refreshLayout ? readCells(level) : view.cells();
+        boolean editable = ModuleExchange.canEdit(player, beacon, level);
+        Set<Integer> installableItems = Set.of();
+        if (editable) {
+            boolean inventoryChanged = updateInventorySnapshot();
+            installableItems = refreshLayout || inventoryChanged || !view.editable()
+                ? ModuleExchange.installableItems(player, beacon, level) : view.installableItems();
+        }
+        var energy = beacon.energy();
+        var next = new BeaconMenuPackets.View(containerId, revision, highlighted, Block.getId(beacon.getBlockState()), cells,
+            energy.getEnergyStored(), energy.getMaxEnergyStored(), beacon.options.enabled, beacon.isOwner(player),
+            editable, beacon.zoneMode(), feedbackIndex, feedback, installableItems);
+        if (!next.equals(view)) {
+            view = next;
+            PacketDistributor.sendToPlayer(player, next);
+        }
+    }
+
+    private boolean updateInventorySnapshot() {
+        boolean changed = false;
+        for (int i = 0; i < previousItems.length; i++) {
+            ItemStack current = inventory.getItem(i);
+            if (previousItems[i] == null || !ItemStack.matches(previousItems[i], current)) {
+                previousItems[i] = current.copy();
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    private List<BeaconMenuPackets.CellView> readCells(ServerLevel level) {
         BlockPos origin = beacon.getBlockPos();
         List<BeaconMenuPackets.CellView> cells = new ArrayList<>(plan.cells.size());
         int changed = -1;
@@ -193,16 +237,7 @@ final class BeaconMenu extends AbstractContainerMenu {
             highlighted = changed;
             gapIndex = -1;
         }
-        var energy = beacon.energy();
-        boolean editable = ModuleExchange.canEdit(player, beacon, level);
-        Set<Integer> installableItems = editable ? ModuleExchange.installableItems(player, beacon, level) : Set.of();
-        var next = new BeaconMenuPackets.View(containerId, revision, highlighted, Block.getId(beacon.getBlockState()), cells,
-            energy.getEnergyStored(), energy.getMaxEnergyStored(), beacon.options.enabled, beacon.isOwner(player),
-            editable, beacon.zoneMode(), feedbackIndex, feedback, installableItems);
-        if (!next.equals(view)) {
-            view = next;
-            PacketDistributor.sendToPlayer(player, next);
-        }
+        return List.copyOf(cells);
     }
 
     void receive(BeaconMenuPackets.View update) {

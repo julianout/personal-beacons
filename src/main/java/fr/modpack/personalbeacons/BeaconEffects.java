@@ -30,6 +30,8 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 public final class BeaconEffects {
     private static final int POTION_DURATION = 600;
     private static final int ZONE_DURATION = 60;
+    // Vanilla pulses at 200 ticks or less. Leave two refresh cycles of headroom.
+    private static final int ZONE_NIGHT_VISION_DURATION = 260;
     private static final float BASE_FLIGHT_SPEED = 0.05F;
     private static final float FLIGHT_SPEED_PER_MODULE = 0.01F;
 
@@ -87,17 +89,19 @@ public final class BeaconEffects {
             Holder<MobEffect> potion = effect.potion();
             int level = Math.min(tier, installed.getOrDefault(effect, 0));
             if (potion != null && level > 0) {
-                applyPotion(player, potion, level - 1, potion.equals(MobEffects.HEALTH_BOOST), ZONE_DURATION);
+                int duration = potion.equals(MobEffects.NIGHT_VISION) ? ZONE_NIGHT_VISION_DURATION : ZONE_DURATION;
+                applyPotion(player, potion, level - 1, potion.equals(MobEffects.HEALTH_BOOST), duration);
             }
         }
     }
 
     private static void applyPotion(ServerPlayer owner, Holder<MobEffect> potion, int amplifier,
                                     boolean preserveHealth, int duration) {
+        int refreshAt = duration == ZONE_NIGHT_VISION_DURATION ? 240 : duration / 2;
         MobEffectInstance existing = owner.getEffect(potion);
         if (existing != null && (existing.getAmplifier() > amplifier
                 || (existing.getAmplifier() == amplifier && (existing.isInfiniteDuration()
-                || existing.getDuration() >= duration / 2)))) {
+                || existing.getDuration() >= refreshAt)))) {
             return;
         }
 

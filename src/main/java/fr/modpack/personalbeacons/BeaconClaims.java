@@ -80,23 +80,30 @@ final class BeaconClaims extends SavedData {
         return claim == null || claim.controller().equals(controller);
     }
 
-    boolean attach(ServerLevel level, BlockPos controller, @Nullable UUID owner, List<BlockPos> parts) {
-        for (BlockPos part : parts) {
-            if (!canBind(level, part, controller)) {
-                return false;
-            }
-        }
-        Set<BlockPos> newParts = Set.copyOf(parts);
+    boolean canBindFromLiveController(ServerLevel level, BlockPos part, BlockPos controller) {
+        Claim claim = byPart.get(part);
+        return claim == null || claim.controller().equals(controller) || at(level, part) == null;
+    }
+
+    // The part set is replaced as a unit. Its identity tracks only this controller's binding.
+    boolean stillBound(BlockPos controller, @Nullable Set<BlockPos> binding) {
+        return binding != null && byController.get(controller) == binding;
+    }
+
+    Set<BlockPos> attachValidated(BlockPos controller, @Nullable UUID owner, List<BlockPos> parts) {
+        // The controller has already checked every part's claim on the server thread.
         Claim newClaim = new Claim(controller.immutable(), owner);
         Set<BlockPos> previousParts = byController.get(controller);
-        if (newParts.equals(previousParts) && newParts.stream().allMatch(pos -> newClaim.equals(byPart.get(pos)))) {
-            return true;
+        if (previousParts != null && previousParts.size() == parts.size()
+            && parts.stream().allMatch(pos -> newClaim.equals(byPart.get(pos)))) {
+            return previousParts;
         }
+        Set<BlockPos> newParts = Set.copyOf(parts);
         release(controller);
         newParts.forEach(pos -> byPart.put(pos, newClaim));
         byController.put(controller.immutable(), newParts);
         setDirty();
-        return true;
+        return newParts;
     }
 
     void release(BlockPos controller) {

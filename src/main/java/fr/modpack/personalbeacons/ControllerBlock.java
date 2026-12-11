@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class ControllerBlock extends BaseEntityBlock {
     private static final MapCodec<ControllerBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-        Codec.intRange(1, 6).fieldOf("tier").forGetter(block -> block.tier),
+        Codec.intRange(1, Integer.MAX_VALUE).fieldOf("tier").forGetter(block -> block.tier),
         propertiesCodec()
     ).apply(instance, ControllerBlock::new));
     static final EnumProperty<Status> STATUS = EnumProperty.create("status", Status.class);

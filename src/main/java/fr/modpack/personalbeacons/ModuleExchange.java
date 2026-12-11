@@ -25,7 +25,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.Nullable;
 
 final class ModuleExchange {
-    private static final Comparator<StructurePlans.Cell> MODULE_ORDER = Comparator
+    static final Comparator<StructurePlans.Cell> MODULE_ORDER = Comparator
         .comparingInt((StructurePlans.Cell cell) -> -cell.offset.getY()).thenComparingInt(cell -> cell.offset.getZ())
         .thenComparingInt(cell -> cell.offset.getX());
 
@@ -88,6 +88,9 @@ final class ModuleExchange {
         if ((!sharing && (modifier == null || !modifier.isActive())) || !stack.getItem().isEnabled(level.enabledFeatures())) {
             return Result.of(Code.INVALID);
         }
+        if (sharing && !BeaconConfig.SHARING_ENABLED.get()) {
+            return Result.of(Code.DISABLED);
+        }
         if (modifier != null) {
             if (!BeaconConfig.isModifierEnabled(modifier)) {
                 return Result.of(Code.DISABLED);
@@ -103,10 +106,8 @@ final class ModuleExchange {
     @Nullable
     private static Candidate findInstallSlot(ServerPlayer player, BeaconTile beacon, ServerLevel level, ItemStack stack,
                                              BlockState installed) {
-        List<StructurePlans.Cell> modules = beacon.plan().cells.stream()
-            .filter(cell -> cell.role == StructurePlans.Role.MODIFIER).sorted(MODULE_ORDER).toList();
         Candidate neutral = null;
-        for (StructurePlans.Cell cell : modules) {
+        for (StructurePlans.Cell cell : beacon.plan().moduleSlots) {
             BlockPos pos = beacon.getBlockPos().offset(cell.offset);
             if (!mayEditCell(player, beacon, level, pos) || !canPlace(player, level, pos, installed, stack)) {
                 continue;

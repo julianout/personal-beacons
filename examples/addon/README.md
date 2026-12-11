@@ -5,7 +5,7 @@ Cet addon enregistre un contrôleur **T7** et le **Courant prismatique**, un mod
 ## Essayer l’addon
 
 1. Construire les deux JAR avec `./gradlew build exampleAddonJar`. Sous Windows, utiliser `gradlew.bat build exampleAddonJar`. Le mod de base est produit dans `build/libs` et l’addon dans `build/examples`.
-2. Mettre `personal-beacons-1.4.0.jar` et `personal-beacons-example-addon-1.0.0.jar` ensemble dans le dossier `mods` d’un profil Minecraft 1.21.1 avec NeoForge 21.1. Utiliser les mêmes mods sur le serveur et les clients.
+2. Mettre `personal-beacons-1.4.2.jar` et `personal-beacons-example-addon-1.0.0.jar` ensemble dans le dossier `mods` d’un profil Minecraft 1.21.1 avec NeoForge 21.1. Utiliser les mêmes mods sur le serveur et les clients.
 3. En mode Créatif, prendre le contrôleur et le modificateur dans l’onglet des blocs fonctionnels.
 4. Poser le contrôleur. Faire un clic droit avec l’assembleur en Créatif pour construire le plan. Il utilise quatre blocs d’améthyste, trois blocs de verre teinté et deux modificateurs neutres.
 5. Alimenter le contrôleur en FE, puis installer le Courant prismatique depuis l’inventaire du menu.
@@ -14,7 +14,7 @@ Le code complet de l’addon est dans [PrismaticAddon.java](src/main/java/fr/mod
 
 ## Développer un addon
 
-Dans un projet NeoForge ModDevGradle, mettre le JAR de Personal Beacons dans `libs/` et ajouter `implementation files('libs/personal-beacons-1.4.0.jar')` aux dépendances Gradle. Déclarer également `personalbeacons` comme dépendance obligatoire des deux côtés dans `neoforge.mods.toml`, comme dans [l’exemple](src/main/resources/META-INF/neoforge.mods.toml).
+Dans un projet NeoForge ModDevGradle, mettre le JAR de Personal Beacons dans `libs/` et ajouter `implementation files('libs/personal-beacons-1.4.2.jar')` aux dépendances Gradle. Déclarer également `personalbeacons` comme dépendance obligatoire des deux côtés dans `neoforge.mods.toml`, comme dans [l’exemple](src/main/resources/META-INF/neoforge.mods.toml).
 
 - Appeler `BeaconApi.registerModifier` et `BeaconApi.registerTier` dans le constructeur du mod. Les fournisseurs de blocs et d’effets peuvent pointer vers des objets enregistrés via `DeferredRegister`.
 - Un `ModifierDefinition` reçoit un identifiant dans l’espace de noms de l’addon, le bloc et un `Holder<MobEffect>` fournis à la demande, le tier minimum, le coût en FE/t par bloc, la couleur RGB et un `Component` de lore. Le nom vient du `BlockItem`. Utiliser un composant traduit et fournir les ressources de langue de l’addon.

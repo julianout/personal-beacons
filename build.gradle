@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'fr.modpack.personalbeacons'
-version = '1.4.0'
+version = '1.4.2'
 base.archivesName = 'personal-beacons'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -52,6 +52,14 @@ dependencies {
     }
 }
 
+// Dev-only sources. The distributed JAR contains only sourceSets.main.
+sourceSets {
+    gameTest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
 neoForge {
     version = '21.1.268'
 
@@ -75,6 +83,7 @@ neoForge {
     mods {
         personalbeacons {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
         }
     }
 }

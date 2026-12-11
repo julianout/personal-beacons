@@ -8,7 +8,7 @@ Personal Beacons ajoute à Minecraft une balise personnelle multibloc à six pal
 - Télécharger le JAR depuis [Releases](../../releases) ou le compiler avec la commande ci-dessous. Copier le JAR dans le dossier `mods` du profil NeoForge. Retirer le JAR de la version précédente. En multijoueur, utiliser la même version sur le serveur et sur les clients.
 - Pour alimenter la machine, fournir du FE avec un générateur et un câble compatibles du modpack. L’entrée du contrôleur accepte les six faces.
 
-Les mondes Personal Beacons 1.3.7 conservent leurs balises T1 à T6 en 1.4.0. Pour les mondes créés avec Aura Relay, conserver la version d’origine. Le passage à l’identifiant `personalbeacons` demande aussi d’adapter les recettes, tags et scripts du modpack qui utilisaient l’ancien espace de noms.
+Les mondes Personal Beacons 1.3.7 à 1.4.1 conservent leurs balises T1 à T6 en 1.4.2. Pour les mondes créés avec Aura Relay, conserver la version d’origine. Le passage à l’identifiant `personalbeacons` demande aussi d’adapter les recettes, tags et scripts du modpack qui utilisaient l’ancien espace de noms.
 
 ## Construire la première balise
 
@@ -93,7 +93,9 @@ playersPerBlock = 1
 energyPerPlayer = 10240
 ```
 
-`playersPerBlock = 0` rend le nombre de places illimité dès qu’un bloc de partage est installé. Une valeur positive ajoute ce nombre de places par bloc. `energyPerPlayer` est le coût en FE débité chaque seconde pour chaque joueur supplémentaire servi. `enabled = false` désactive le partage sur le serveur.
+`playersPerBlock = 0` rend le nombre de places illimité dès qu’un bloc de partage est installé. Une valeur positive ajoute ce nombre de places par bloc. `energyPerPlayer` est le coût en FE débité chaque seconde pour chaque joueur supplémentaire servi. `enabled = false` désactive le partage sur le serveur et empêche le menu et l’assembleur d’insérer de nouveaux blocs de partage. Les blocs existants restent récupérables.
+
+En mode zone, la balise se met en veille si aucune potion sélectionnée n’est installée et autorisée. La vision nocturne peut durer jusqu’à 13 secondes après la sortie de zone. Les autres effets de zone durent au maximum 3 secondes après leur dernière application.
 
 ## EMI, JEI et Jade
 
@@ -111,6 +113,8 @@ Installer un JDK 21 et vérifier que `java -version` l’utilise. Le wrapper Gra
 ```
 
 Le résultat est `build/libs/personal-beacons-1.4.0.jar`, avec les six tiers de base. Utiliser `./gradlew build` sous Linux ou macOS. Pour lancer un client de développement, utiliser la tâche `runClient`.
+
+La commande `./gradlew runGameTestServer` lance les tests de régression sur un serveur de développement. Les classes et les structures de test sont exclues du JAR distribué.
 
 La tâche `exampleAddonJar` compile séparément l’[addon d’exemple](examples/addon/README.md) dans `build/examples`.
 

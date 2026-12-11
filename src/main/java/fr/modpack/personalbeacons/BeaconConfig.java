@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 
 public final class BeaconConfig {
     private static final Map<Modifier, ModConfigSpec.IntValue> COSTS = new EnumMap<>(Modifier.class);
@@ -129,6 +130,12 @@ public final class BeaconConfig {
 
     static void onReload(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == SPEC) {
+            RELOAD_REVISION.incrementAndGet();
+        }
+    }
+
+    static void onTagsUpdated(TagsUpdatedEvent event) {
+        if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) {
             RELOAD_REVISION.incrementAndGet();
         }
     }

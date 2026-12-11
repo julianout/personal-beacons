@@ -122,6 +122,7 @@ final class StructurePlans {
     static final class Plan {
         final int tier;
         final List<Cell> cells;
+        final List<Cell> moduleSlots;
         final Map<Role, Integer> counts;
         final BeaconApi.TierDefinition addon;
         private final BlockPos min;
@@ -157,6 +158,7 @@ final class StructurePlans {
                 throw new IllegalArgumentException("Inconsistent blueprint counts for tier " + tier);
             }
             cells = Collections.unmodifiableList(required);
+            moduleSlots = sortedSlots(cells);
             counts = Collections.unmodifiableMap(actualCounts);
         }
 
@@ -164,6 +166,7 @@ final class StructurePlans {
             this.tier = addon.tier();
             this.addon = addon;
             cells = addon.cells().stream().map(cell -> new Cell(cell.offset(), Role.valueOf(cell.role().name()))).toList();
+            moduleSlots = sortedSlots(cells);
             var actualCounts = new EnumMap<Role, Integer>(Role.class);
             int minX = 0, minY = 0, minZ = 0;
             int maxX = 0, maxY = 0, maxZ = 0;
@@ -180,6 +183,10 @@ final class StructurePlans {
             min = new BlockPos(minX, minY, minZ);
             max = new BlockPos(maxX, maxY, maxZ);
             counts = Collections.unmodifiableMap(actualCounts);
+        }
+
+        private static List<Cell> sortedSlots(List<Cell> cells) {
+            return cells.stream().filter(cell -> cell.role == Role.MODIFIER).sorted(ModuleExchange.MODULE_ORDER).toList();
         }
 
         Block controller() {
@@ -206,12 +213,11 @@ final class StructurePlans {
         }
 
         boolean areChunksLoaded(ServerLevel level, BlockPos controller) {
-            BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
             int maxChunkX = (controller.getX() + max.getX()) >> 4;
             int maxChunkZ = (controller.getZ() + max.getZ()) >> 4;
             for (int x = (controller.getX() + min.getX()) >> 4; x <= maxChunkX; x++) {
                 for (int z = (controller.getZ() + min.getZ()) >> 4; z <= maxChunkZ; z++) {
-                    if (!level.hasChunkAt(probe.set(x << 4, controller.getY(), z << 4))) {
+                    if (!level.hasChunk(x, z)) {
                         return false;
                     }
                 }

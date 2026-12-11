@@ -23,6 +23,7 @@ public final class PersonalBeacons {
         NeoForge.EVENT_BUS.addListener(TerminalItem::registerCommands);
         NeoForge.EVENT_BUS.addListener(AssemblerItem::onLeftClick);
         NeoForge.EVENT_BUS.addListener(BeaconClaims::onPlayerBreak);
+        NeoForge.EVENT_BUS.addListener(BeaconConfig::onTagsUpdated);
         NeoForge.EVENT_BUS.addListener(ModifierPresentation::addTooltip);
     }
 }

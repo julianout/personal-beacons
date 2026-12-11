@@ -21,6 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -122,8 +123,12 @@ final class AssemblerItem extends Item {
     }
 
     private static boolean isSupply(ItemStack stack, StructurePlans.Role role, StructurePlans.Plan plan) {
-        return !stack.isEmpty() && stack.getItem() instanceof BlockItem item
-            && plan.accepts(role, item.getBlock().defaultBlockState());
+        if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem item)) {
+            return false;
+        }
+        BlockState state = item.getBlock().defaultBlockState();
+        return plan.accepts(role, state) && (role != StructurePlans.Role.MODIFIER
+            || !BeaconComponents.isSharingBlock(state) || BeaconConfig.SHARING_ENABLED.get());
     }
 
     private static boolean place(ServerLevel level, ServerPlayer player, BlockPos pos, ItemStack supply) {
@@ -132,7 +137,8 @@ final class AssemblerItem extends Item {
         }
         BlockState original = level.getBlockState(pos);
         BlockState placement = ((BlockItem) supply.getItem()).getBlock().defaultBlockState();
-        if (!original.isAir() || !placement.canSurvive(level, pos)) {
+        if (!original.isAir() || !placement.canSurvive(level, pos)
+            || !level.isUnobstructed(placement, pos, CollisionContext.of(player))) {
             return false;
         }
         int flags = Block.UPDATE_ALL;
